@@ -35,6 +35,10 @@
 
         a { color: #A08CDA; }
 
+        /* Headings: avoid a single word stranded on the last line.
+           (balance is the fallback for browsers without pretty) */
+        h1, h2, h3 { text-wrap: balance; text-wrap: pretty; }
+
         .display-font { font-family: 'EB Garamond', Garamond, Georgia, "Times New Roman", serif; }
 
         /* ---------- Hero ---------- */
@@ -694,7 +698,7 @@
     <!-- ===================== 200-WORD RPGs ===================== -->
     <div class="product-group group-200" id="200-word-rpgs">
         <div class="group-header">
-            <p class="group-eyebrow">Tiny Games, Big Losers</p>
+            <p class="group-eyebrow">Tiny Games, Big Feelings</p>
             <h2 class="group-title display-font">200-Word RPGs</h2>
             <p class="group-tagline">Complete games small enough to learn in minutes and play tonight.</p>
         </div>
