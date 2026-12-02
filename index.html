@@ -93,14 +93,63 @@
             .hero::before, .hero::after { background-attachment: fixed; }
         }
         @media (prefers-reduced-motion: no-preference) {
-            .hero::before { animation: flicker-a 3.3s linear infinite; }
-            .hero::after  { animation: flicker-b 2.7s linear infinite; }
+            .hero::before { animation: flicker-a 5s linear infinite; }
+            .hero::after  { animation: flicker-b 4.2s linear infinite; }
         }
 
         @media (orientation: portrait) and (prefers-reduced-motion: no-preference) {
             .hero { animation: hero-pan 24s ease-in-out infinite alternate; }
-            .hero::before { animation: hero-pan 24s ease-in-out infinite alternate, flicker-a 3.3s linear infinite; }
-            .hero::after  { animation: hero-pan 24s ease-in-out infinite alternate, flicker-b 2.7s linear infinite; }
+            .hero::before { animation: hero-pan 24s ease-in-out infinite alternate, flicker-a 5s linear infinite; }
+            .hero::after  { animation: hero-pan 24s ease-in-out infinite alternate, flicker-b 4.2s linear infinite; }
+        }
+
+        /*
+         * Cauldron steam. Two copies of the mist, lined up with the art the
+         * same way as the lights, drift upward and fade out, one after the other.
+         */
+        .hero-steam {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .hero-steam span {
+            position: absolute;
+            inset: 0;
+            background-image: url('HERO_STEAM.png');
+            background-size: cover;
+            background-position: center 35%;
+            background-repeat: no-repeat;
+            opacity: 0;
+        }
+        @media (hover: hover) and (pointer: fine) and (min-width: 1025px) {
+            .hero-steam span { background-attachment: fixed; }
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .hero-steam span { animation: steam-rise 9s ease-out infinite; }
+            .hero-steam span + span { animation-delay: -4.5s; }
+        }
+        @media (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+            .hero-steam span { animation: hero-pan 24s ease-in-out infinite alternate, steam-rise 9s ease-out infinite; }
+            .hero-steam span + span { animation-delay: 0s, -4.5s; }
+        }
+        /* Desktop parallax: move the picture inside the layer instead, so the
+           steam stays locked to the cauldron while the page scrolls */
+        @media (hover: hover) and (pointer: fine) and (min-width: 1025px) and (prefers-reduced-motion: no-preference) {
+            .hero-steam span { animation-name: steam-rise-fixed; }
+        }
+        @keyframes steam-rise-fixed {
+            0%   { background-position: 50% 35%;                       opacity: 0; }
+            20%  { background-position: calc(50% + 4px) calc(35% - 1.5vh); opacity: 0.75; }
+            60%  { background-position: calc(50% - 5px) calc(35% - 5vh);   opacity: 0.4; }
+            100% { background-position: calc(50% + 4px) calc(35% - 9vh);   opacity: 0; }
+        }
+        @keyframes steam-rise {
+            0%   { transform: translate(0, 0);        opacity: 0; }
+            20%  { transform: translate(0.3%, -1.5%); opacity: 0.75; }
+            60%  { transform: translate(-0.4%, -5%);  opacity: 0.4; }
+            100% { transform: translate(0.3%, -9%);   opacity: 0; }
         }
         @keyframes hero-pan {
             from { background-position: 0% 35%; }
@@ -550,6 +599,7 @@
 </nav>
 
 <header class="hero" id="top">
+    <div class="hero-steam" aria-hidden="true"><span></span><span></span></div>
     <div class="navbar">
         <img class="logo" src="WONDERSTONE_LOGO.png" width="750" height="391" alt="Wonderstone Workshop">
     </div>
