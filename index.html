@@ -69,12 +69,56 @@
          * so it drifts slowly left to right and back to show the whole picture.
          * Skipped for anyone who has turned on "reduce motion".
          */
+        /*
+         * Flickering lights. Two see-through copies of the header art, lit up
+         * around the sconces and candles, sit exactly on top of the picture
+         * (same size and position) and fade in and out at different speeds.
+         * Left layer: left sconce + left candle. Right layer: the other two.
+         */
+        .hero { position: relative; isolation: isolate; }
+        .hero::before, .hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;                     /* above the art, below the text */
+            pointer-events: none;
+            background-size: cover;
+            background-position: center 35%;
+            background-repeat: no-repeat;
+            opacity: 0;
+        }
+        .hero::before { background-image: url('HERO_LIGHT_LEFT.png'); }
+        .hero::after  { background-image: url('HERO_LIGHT_RIGHT.png'); }
+        @media (hover: hover) and (pointer: fine) and (min-width: 1025px) {
+            .hero::before, .hero::after { background-attachment: fixed; }
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .hero::before { animation: flicker-a 3.3s linear infinite; }
+            .hero::after  { animation: flicker-b 2.7s linear infinite; }
+        }
+
         @media (orientation: portrait) and (prefers-reduced-motion: no-preference) {
             .hero { animation: hero-pan 24s ease-in-out infinite alternate; }
+            .hero::before { animation: hero-pan 24s ease-in-out infinite alternate, flicker-a 3.3s linear infinite; }
+            .hero::after  { animation: hero-pan 24s ease-in-out infinite alternate, flicker-b 2.7s linear infinite; }
         }
         @keyframes hero-pan {
             from { background-position: 0% 35%; }
             to   { background-position: 100% 35%; }
+        }
+        @keyframes flicker-a {
+            0%   { opacity: 0.55; }  8%  { opacity: 0.80; }  13% { opacity: 0.45; }
+            21%  { opacity: 0.85; }  28% { opacity: 0.60; }  36% { opacity: 0.90; }
+            42%  { opacity: 0.50; }  51% { opacity: 0.75; }  58% { opacity: 0.95; }
+            64%  { opacity: 0.55; }  73% { opacity: 0.80; }  81% { opacity: 0.45; }
+            89%  { opacity: 0.85; }  95% { opacity: 0.65; }  100% { opacity: 0.55; }
+        }
+        @keyframes flicker-b {
+            0%   { opacity: 0.70; }  6%  { opacity: 0.50; }  15% { opacity: 0.90; }
+            22%  { opacity: 0.60; }  31% { opacity: 0.80; }  37% { opacity: 0.45; }
+            46%  { opacity: 0.85; }  55% { opacity: 0.65; }  61% { opacity: 0.95; }
+            70%  { opacity: 0.55; }  78% { opacity: 0.75; }  86% { opacity: 0.50; }
+            93%  { opacity: 0.85; }  100% { opacity: 0.70; }
         }
 
         .navbar {
