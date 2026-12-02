@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#3B2A1E">
     <meta name="description" content="Wonderstone Workshop: magical tabletop RPG adventures, one-page games, and supplements.">
     <title>Wonderstone Workshop</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -413,6 +413,68 @@
             border-top: 1px dashed #333;
             font-size: 0.85em;
         }
+
+        /* ================= TAVERN THEME: warm parchment, oak, ale gold ================= */
+        :root {
+            --parchment: #F4EBD8;
+            --parchment-2: #EADCBF;
+            --ink: #2E2119;
+            --ink-soft: #5A4636;
+            --oak: #3B2A1E;
+            --ember: #9C3F17;
+            --ale: #D99A2B;
+            --forest: #2F5233;
+            --wine: #7A2A1E;
+            --rule: #B9A27E;
+        }
+        body { color: var(--ink); background-color: var(--parchment); }
+        a { color: var(--ember); }
+        .site-nav.scrolled {
+            background-color: var(--oak);
+            -webkit-backdrop-filter: none; backdrop-filter: none;
+            box-shadow: none;
+            border-bottom: 2px solid var(--ale);
+        }
+        .site-nav.scrolled .nav-links a { text-shadow: none; color: #F4EBD8; }
+        .nav-links a:hover, .nav-links a:focus-visible { color: var(--ale); border-bottom-color: var(--ale); }
+
+        .group-dnd { background-color: var(--parchment); border-top: 3px solid var(--oak); }
+        .group-200 { background-color: var(--parchment-2); border-top: 3px solid var(--oak); }
+        .group-eyebrow { color: var(--ink-soft); }
+        .group-dnd .group-title { color: var(--wine); }
+        .group-200 .group-title { color: var(--forest); }
+        .group-tagline { color: var(--ink-soft); }
+        .product + .product:not([hidden]),
+        .product-group .product + .product:not([hidden]) { border-top-color: var(--rule); }
+
+        .product-head h2 { font-family: 'EB Garamond', Garamond, Georgia, serif; font-weight: 700; color: var(--ink); letter-spacing: 0; }
+        .subtitle { color: var(--ink-soft); }
+        .meta { color: var(--ink-soft); }
+        .highlight { color: var(--ember); }
+        .lead, .price { color: var(--ink); }
+        .image-credit { color: var(--ink-soft); }
+        .image-credit a { color: var(--ink-soft); }
+
+        .buy-button {
+            --ink: #2E2119;
+            background-color: var(--ale);
+            color: #2E2119;
+        }
+        .buy-button:focus-visible { outline-color: var(--ember); }
+        .badge-free { background-color: var(--forest); }
+        .badge-soon { background-color: var(--ember); }
+
+        .about { background-color: var(--parchment); border-top: 3px solid var(--oak); }
+        .about h2, .member h3 { color: var(--ink); }
+        .about-intro, .member p.bio { color: var(--ink-soft); }
+        .member .role { color: var(--ember); }
+
+        .site-footer { background-color: var(--oak); color: #D9CBB0; border-top: 2px solid var(--ale); }
+        .footer-block h3 { color: var(--ale); }
+        .site-footer a { color: #F4EBD8; }
+        .social-icons a { color: #F4EBD8; }
+        .social-icons a:hover { color: var(--ale); }
+        .copyright { border-top-color: #5A4636; }
     </style>
 </head>
 <body>
