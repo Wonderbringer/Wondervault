@@ -64,6 +64,19 @@
             .hero { background-attachment: fixed; }
         }
 
+        /*
+         * Tall screens (phones held upright) crop the sides of the header art,
+         * so it drifts slowly left to right and back to show the whole picture.
+         * Skipped for anyone who has turned on "reduce motion".
+         */
+        @media (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+            .hero { animation: hero-pan 24s ease-in-out infinite alternate; }
+        }
+        @keyframes hero-pan {
+            from { background-position: 0% 35%; }
+            to   { background-position: 100% 35%; }
+        }
+
         .navbar {
             width: 100%;
             max-width: 1200px;
@@ -197,6 +210,7 @@
         .hero-text p {
             margin: 0;
             font-size: clamp(1rem, 3.5vw, 1.8rem);
+            color: #F4EBD8;
             text-shadow: 0 0 6px rgba(0, 0, 0, 0.95);
         }
 
