@@ -81,6 +81,15 @@ td.wk { color: #9a9a9a; white-space: nowrap; font-variant-numeric: tabular-nums;
 td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #E8C872; text-align: right; }
 .muted { color: #6f6f6f; font-size: .85rem; }
 table.coin { max-width: 640px; }
+h4 { font-family: 'EB Garamond', Garamond, Georgia, serif; font-weight: 600; color: #F2E6D0; font-size: 1.25rem; margin: 1.6em 0 .3em; }
+table.inv { max-width: 900px; }
+table.inv th.name { width: 40%; }
+td.num.big { font-family: 'EB Garamond', Georgia, serif; font-size: 1.3rem; font-weight: 600; }
+.tag.new { color: #E8C872; border-color: #5c4b1e; }
+.tag.check { color: #e39a8a; border-color: #5a2e26; }
+details.history { margin-top: .5rem; }
+details.history > summary { cursor: pointer; color: #A08CDA; padding: .5rem 0; font-size: .95rem; }
+details.history > summary:hover { color: #C9BEEB; }
 
 @media (max-width: 760px) {
   table.wiki thead { display: none; }
@@ -101,7 +110,7 @@ table.coin { max-width: 640px; }
 <a href="#top" class="home">Dirkmoon</a>
 <div class="modes"><a class="mode" data-mode="chars" href="#pcs">Characters</a><a class="mode" data-mode="treasure" href="#treasure">Treasure</a></div>
 <div class="sub" data-group="chars"><a href="#pcs">PCs</a><a href="#allies">Allies</a><a href="#villains">Villains</a><a href="#gods">Gods</a><a href="#minor">Minor NPCs</a><a href="#guilds">Guilds</a></div>
-<div class="sub" data-group="treasure" hidden><a href="#magic">Magic items</a><a href="#consumables">Potions</a><a href="#books">Scrolls</a><a href="#art">Art and gems</a><a href="#quest">Quest items</a><a href="#coin">Coin</a></div>
+<div class="sub" data-group="treasure" hidden><a href="#gold">Gold</a><a href="#inv-alton">Alton</a><a href="#inv-dodge">Dodge</a><a href="#inv-jaehiraa">Jaehiraa</a><a href="#inv-birdie">Birdie</a><a href="#inv-sable">Sable</a><a href="#shared">Shared</a><a href="#history">History</a></div>
 <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search" aria-label="Search characters and treasure" autocomplete="off" spellcheck="false"><span class="count" id="qcount"></span></label>
 </nav>
 <div id="results-top"></div>
@@ -232,16 +241,152 @@ table.coin { max-width: 640px; }
 
 <section class="s intro" data-group="treasure">
 <h2 id="treasure">Treasure</h2>
-<p class="section-lead">Every coin, magic item and oddity in the recaps, newest first in each list. <strong>Holder</strong> is shown only where a recap names one; otherwise it went to the party.</p>
+<p class="section-lead">What the party holds right now, from the #treasure-vault channel. Gold is Ross's Sep 17 tally minus spending posted since. Items come from the vault inventory list (last edited Sep 10). <span class="tag new">Not on list</span> marks things the recaps or purchases show you have that the list is missing; <span class="tag check">Check</span> marks things that may be used up or gone.</p>
 <div class="stats">
-<div class="stat"><b>18,509 gp</b><span>coin and valuables listed in recaps</span></div>
-<div class="stat"><b>142</b><span>items and treasures tracked</span></div>
-<div class="stat"><b>7,000 gp</b><span>biggest haul: rubies, Wk 69</span></div>
+<div class="stat"><b>40,618 gp</b><span>party gold now</span></div>
+<div class="stat"><b>84</b><span>items on hand</span></div>
+<div class="stat"><b>Sep 17</b><span>Ross's last gold tally</span></div>
 </div>
 </section>
 
 <section class="s" data-group="treasure">
-<h3 id="magic">Magic items and gear</h3>
+<h3 id="gold">Gold</h3>
+<div class="wrap"><table class="wiki gold"><thead><tr><th scope="col">Character</th><th scope="col">Gold now</th><th scope="col">Sep 17 tally</th><th scope="col">Spent since</th><th scope="col">Lifestyle</th></tr></thead><tbody>
+<tr><th scope="row" class="name" data-label="Character">Birdie</th><td class="num big" data-label="Gold now">16,852 gp</td><td class="num" data-label="Sep 17 tally">16,852</td><td data-label="Spent since">—</td><td data-label="Lifestyle">Modest</td></tr>
+<tr><th scope="row" class="name" data-label="Character">Alton</th><td class="num big" data-label="Gold now">6,504 gp</td><td class="num" data-label="Sep 17 tally">7,054</td><td data-label="Spent since">250 charter ship (Oct 29); 300 Summon Fey spell (Dec 3)</td><td data-label="Lifestyle">Modest</td></tr>
+<tr><th scope="row" class="name" data-label="Character">Dodge</th><td class="num big" data-label="Gold now">7,032 gp</td><td class="num" data-label="Sep 17 tally">7,032</td><td data-label="Spent since">—</td><td data-label="Lifestyle">Wealthy; pays 120 gp × 2 for Kyla</td></tr>
+<tr><th scope="row" class="name" data-label="Character">Sable</th><td class="num big" data-label="Gold now">5,380 gp</td><td class="num" data-label="Sep 17 tally">5,380</td><td data-label="Spent since">—</td><td data-label="Lifestyle">Modest</td></tr>
+<tr><th scope="row" class="name" data-label="Character">Jaehiraa</th><td class="num big" data-label="Gold now">4,850 gp</td><td class="num" data-label="Sep 17 tally">4,885</td><td data-label="Spent since">10 find familiar (Oct 15); 25 painting forgery (Oct 15)</td><td data-label="Lifestyle">Wealthy</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="s" data-group="treasure">
+<h3 id="inv-alton">Alton</h3>
+<div class="wrap"><table class="wiki inv"><thead><tr><th scope="col">Item</th><th scope="col">Notes</th></tr></thead><tbody>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Staff of the Tempest</th><td data-label="Notes"><span class="tag new">Not on list</span> His father's staff, Wk 93</td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Blessing of Oceanic Wrath</th><td data-label="Notes"><span class="tag new">Not on list</span> From swearing his oath, Wk 104</td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Amulet of the Planes</th><td data-label="Notes"><span class="tag new">Not on list</span> Wk 85; took the party to the Plane of Candy</td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Necklace of Fireballs</th><td data-label="Notes"><span class="tag new">Not on list</span> Bought Jun 18 for 2,000 gp</td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">+2 Shield</th><td data-label="Notes"><span class="tag new">Not on list</span> Bought Jun 18 for 4,010 gp</td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">+1 Shield</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Cloak of Protection</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Ring of Goodberries</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Hat of Disguise</th><td data-label="Notes"> </td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Elven Chain</th><td data-label="Notes"><span class="tag new">Not on list</span> Wk 63</td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Hobgoblin Helm of Conquest</th><td data-label="Notes"><span class="tag new">Not on list</span> Lent to Sovereign Phoog, recovered Wk 71</td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Dagger of the Vandal</th><td data-label="Notes"><span class="tag new">Not on list</span> Stolen at the Silver Starfish, Wk 86</td></tr>
+<tr class="f-check"><th scope="row" class="name" data-label="Item">Tome of Understanding</th><td data-label="Notes"><span class="tag check">Check</span> Wk 84; gone if he has read it</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="s" data-group="treasure">
+<h3 id="inv-dodge">Dodge</h3>
+<div class="wrap"><table class="wiki inv"><thead><tr><th scope="col">Item</th><th scope="col">Notes</th></tr></thead><tbody>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Cloak of Arachnida</th><td data-label="Notes"> </td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Vicious Short Sword</th><td data-label="Notes"><span class="tag new">Not on list</span> Bought Jun 18 for 4,000 gp</td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Ioun Stone of Protection</th><td data-label="Notes"> The Catspaw Diamond</td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Ioun Stone of Reserve</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Cloak of Nine Lives</th><td data-label="Notes"> 9 charges</td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Cloak of Protection</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Boots of Elvenkind</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Dagger of Venom</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Rod of Luck</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Immovable Rod</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Dart of the Butterfly</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Wand of Magic Missiles</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Arrow of Slaying Aberrations</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Oil of Magic Weapon</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Potion of Invisibility</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Potion of Supreme Healing</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">The Dewdrop Sapphire</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Painting of Three Thieves</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Manual of Potable Honesty</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Textbook of Arcane Scribing</th><td data-label="Notes"> </td></tr>
+<tr class="f-check"><th scope="row" class="name" data-label="Item">Manual of Quickness of Action</th><td data-label="Notes"><span class="tag check">Check</span> Wk 84; gone if Dodge has read it</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="s" data-group="treasure">
+<h3 id="inv-jaehiraa">Jaehiraa</h3>
+<div class="wrap"><table class="wiki inv"><thead><tr><th scope="col">Item</th><th scope="col">Notes</th></tr></thead><tbody>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Greater Winterfang</th><td data-label="Notes"><span class="tag new">Not on list</span> Sentient rapier; took the Chaos Razor's magic, Wk 87</td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Rod of Feasting</th><td data-label="Notes"><span class="tag new">Not on list</span> Bought Jun 18 for 4,000 gp</td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Pearl of Power</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Eyes of the Eagle</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Cape of the Mountebank</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Heated Rod</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Enduring Spellbook</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Wand of Feline Enlargement</th><td data-label="Notes"> </td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Potion of Superior Healing</th><td data-label="Notes"><span class="tag new">Not on list</span> Bought Jun 18 for 2,000 gp</td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Potion of Dragon Wings</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Potion of Big Round Head</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Potion of Fire Breath</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Spell Scroll of Charm Person</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Spell Scroll of Speak with Dead</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Spell Scroll of Remove Curse</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Tome of Botanical Linguistics</th><td data-label="Notes"> </td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Piece of Aquilliam's brain</th><td data-label="Notes"><span class="tag new">Not on list</span> Posted in the vault Apr 9</td></tr>
+<tr class="f-check"><th scope="row" class="name" data-label="Item">Tome of Clear Thought</th><td data-label="Notes"><span class="tag check">Check</span> Wk 84; gone if she has read it</td></tr>
+<tr class="f-check"><th scope="row" class="name" data-label="Item">Chaos Razor of Incalculable Devastation</th><td data-label="Notes"><span class="tag check">Check</span> Still on the list, but destroyed in Wk 87 (absorbed by Winterfang)</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="s" data-group="treasure">
+<h3 id="inv-birdie">Birdie</h3>
+<div class="wrap"><table class="wiki inv"><thead><tr><th scope="col">Item</th><th scope="col">Notes</th></tr></thead><tbody>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Horn of Blasting</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Cape of Shocking Disguises</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Glamoured Studded Leather</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Bag of Holding</th><td data-label="Notes"> </td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Hat of Disguise</th><td data-label="Notes"><span class="tag new">Not on list</span> Posted in the vault May 14</td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Ring of Many Shapes</th><td data-label="Notes"><span class="tag new">Not on list</span> Wk 46</td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Staff of the Poppy</th><td data-label="Notes"><span class="tag new">Not on list</span> Wk 45</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="s" data-group="treasure">
+<h3 id="inv-sable">Sable</h3>
+<div class="wrap"><table class="wiki inv"><thead><tr><th scope="col">Item</th><th scope="col">Notes</th></tr></thead><tbody>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Knightbreaker</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Oathripper Plate</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Wand of Enemy Detection</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Chime of Opening</th><td data-label="Notes"> 1 charge left</td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Spell Scroll of Bestow Curse</th><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Bead of Nourishment</th><td data-label="Notes"> </td></tr>
+<tr class="f-check"><th scope="row" class="name" data-label="Item">Candy Corn</th><td data-label="Notes"><span class="tag check">Check</span> Heal 1 hp, +1 to damage rolls for 8 hours; marked as perishable on the list</td></tr>
+<tr class="f-check"><th scope="row" class="name" data-label="Item">Whole Peanut Butter Bar</th><td data-label="Notes"><span class="tag check">Check</span> Heal 1 hp, +1 to ability checks and attack rolls for 8 hours; marked as perishable</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="s" data-group="treasure">
+<h3 id="shared">Shared and unclaimed</h3>
+<p class="section-lead">Group property, plus items nobody has claimed. Worth sorting out at the table.</p>
+<div class="wrap"><table class="wiki inv"><thead><tr><th scope="col">Item</th><th scope="col">Held by</th><th scope="col">Notes</th></tr></thead><tbody>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Craft of the Armadillo</th><td data-label="Held by">Group</td><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Carpet of Flying</th><td data-label="Held by">Group</td><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Echo Rod</th><td data-label="Held by">Group</td><td data-label="Notes"> </td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Jeremy, giant fire beetle</th><td data-label="Held by">Group</td><td data-label="Notes"><span class="tag new">Not on list</span> Pet; antimagic field once a year. Not on the list</td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Potion of Acid Resistance</th><td data-label="Held by">Unknown</td><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Potion of Clairvoyance</th><td data-label="Held by">Unknown</td><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Potion of Invulnerability</th><td data-label="Held by">Unknown</td><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Staff of the Python</th><td data-label="Held by">Unknown</td><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Ring of Feather Falling</th><td data-label="Held by">Unknown</td><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Wand of Web</th><td data-label="Held by">Unknown</td><td data-label="Notes"> </td></tr>
+<tr class="f-list"><th scope="row" class="name" data-label="Item">Cloak of the Bat</th><td data-label="Held by">Unknown</td><td data-label="Notes"> </td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Magic axe (unidentified)</th><td data-label="Held by">Unknown</td><td data-label="Notes"><span class="tag new">Not on list</span> Sewers under the menagerie, Wk 96</td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Bracers of Defense</th><td data-label="Held by">Unknown</td><td data-label="Notes"><span class="tag new">Not on list</span> Necromancers' ritual, Wk 92</td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Staff of Swarming Insects</th><td data-label="Held by">Unknown</td><td data-label="Notes"><span class="tag new">Not on list</span> Dodge and Kyla's wedding, Wk 91</td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Dust of Disappearance</th><td data-label="Held by">Unknown</td><td data-label="Notes"><span class="tag new">Not on list</span> Dodge and Kyla's wedding, Wk 91</td></tr>
+<tr class="f-new"><th scope="row" class="name" data-label="Item">Death Knell in Dirkmoon</th><td data-label="Held by">Unknown</td><td data-label="Notes"><span class="tag new">Not on list</span> Painting stolen for Avalin, Wk 101; may be his now</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="s" data-group="treasure">
+<h3 id="history">Loot history</h3>
+<p class="section-lead">Everything the session recaps say was found, for reference. Many of these items have since been used, sold or traded.</p>
+<details class="history">
+<summary>Show the full loot history from the recaps (142 items, 18,509 gp in coin)</summary>
+<h4>Magic items and gear</h4>
 <div class="wrap"><table class="wiki"><thead><tr><th scope="col">Item</th><th scope="col">Wk</th><th scope="col">Where it came from</th><th scope="col">Holder</th><th scope="col">Notes</th></tr></thead><tbody>
 <tr><th scope="row" class="name" data-label="Item">Blessing of Oceanic Wrath</th><td class="wk" data-label="Week">104</td><td data-label="Where it came from">Swearing his oath on the kraken</td><td data-label="Holder"><span class="tag pc">Alton</span></td><td data-label="Notes">A blessing, not an object.</td></tr>
 <tr><th scope="row" class="name" data-label="Item">Magic axe (unidentified)</th><td class="wk" data-label="Week">96</td><td data-label="Where it came from">Sewers under the menagerie</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes">Still unidentified.</td></tr>
@@ -319,11 +464,7 @@ table.coin { max-width: 640px; }
 <tr><th scope="row" class="name" data-label="Item">Chime of Opening</th><td class="wk" data-label="Week">13</td><td data-label="Where it came from">Crimson Bravo's lost treasure</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes">Opened Flicity's nine locks (Wk 35).</td></tr>
 <tr><th scope="row" class="name" data-label="Item">Wand of Enemy Detection</th><td class="wk" data-label="Week">8</td><td data-label="Where it came from">Mummy's sarcophagus, Antiquarium</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes">Sneep took it; led the party to Tutokrikon.</td></tr>
 </tbody></table></div>
-</section>
-
-<section class="s" data-group="treasure">
-<h3 id="consumables">Potions and consumables</h3>
-<p class="section-lead">One-use items as found. The recaps don't track what has been drunk or spent, so some are likely gone.</p>
+<h4>Potions and consumables</h4>
 <div class="wrap"><table class="wiki"><thead><tr><th scope="col">Item</th><th scope="col">Wk</th><th scope="col">Where it came from</th><th scope="col">Holder</th><th scope="col">Notes</th></tr></thead><tbody>
 <tr><th scope="row" class="name" data-label="Item">Dust of Disappearance</th><td class="wk" data-label="Week">91</td><td data-label="Where it came from">Dodge and Kyla's wedding</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes">Another from Baltoc's lair (Wk 45, Jaehiraa).</td></tr>
 <tr><th scope="row" class="name" data-label="Item">Potion of Supreme Healing</th><td class="wk" data-label="Week">87</td><td data-label="Where it came from">Monsters at Dodge's home</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes"></td></tr>
@@ -352,10 +493,7 @@ table.coin { max-width: 640px; }
 <tr><th scope="row" class="name" data-label="Item">Potion of Invulnerability</th><td class="wk" data-label="Week">13</td><td data-label="Where it came from">Crimson Bravo's lost treasure</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes"></td></tr>
 <tr><th scope="row" class="name" data-label="Item">Potions of Healing (3) and Greater Healing (1)</th><td class="wk" data-label="Week">3</td><td data-label="Where it came from">First Unicorn Bank</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes"></td></tr>
 </tbody></table></div>
-</section>
-
-<section class="s" data-group="treasure">
-<h3 id="books">Scrolls, tomes and manuals</h3>
+<h4>Scrolls, tomes and manuals</h4>
 <div class="wrap"><table class="wiki"><thead><tr><th scope="col">Item</th><th scope="col">Wk</th><th scope="col">Where it came from</th><th scope="col">Holder</th><th scope="col">Notes</th></tr></thead><tbody>
 <tr><th scope="row" class="name" data-label="Item">Textbook of Arcane Scribing</th><td class="wk" data-label="Week">87</td><td data-label="Where it came from">Monsters at Dodge's home</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes"></td></tr>
 <tr><th scope="row" class="name" data-label="Item">Tome of Clear Thought</th><td class="wk" data-label="Week">84</td><td data-label="Where it came from">Sulurm's trade</td><td data-label="Holder"><span class="tag pc">Jaehiraa</span></td><td data-label="Notes"></td></tr>
@@ -378,10 +516,7 @@ table.coin { max-width: 640px; }
 <tr><th scope="row" class="name" data-label="Item">Spell Scroll of Modify Memory</th><td class="wk" data-label="Week">37</td><td data-label="Where it came from">Sulurm's library</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes">Probably what restored Kyla's memory (Wk 38).</td></tr>
 <tr><th scope="row" class="name" data-label="Item">Junior Detective's Handbook</th><td class="wk" data-label="Week">37</td><td data-label="Where it came from">Sulurm's library</td><td data-label="Holder"><span class="tag pc">Cylax</span></td><td data-label="Notes"></td></tr>
 </tbody></table></div>
-</section>
-
-<section class="s" data-group="treasure">
-<h3 id="art">Art, gems and valuables</h3>
+<h4>Art, gems and valuables</h4>
 <div class="wrap"><table class="wiki"><thead><tr><th scope="col">Item</th><th scope="col">Wk</th><th scope="col">Where it came from</th><th scope="col">Holder</th><th scope="col">Notes</th></tr></thead><tbody>
 <tr><th scope="row" class="name" data-label="Item">Death Knell in Dirkmoon (old masterpiece)</th><td class="wk" data-label="Week">101</td><td data-label="Where it came from">Stolen from the Overlord's private gallery</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes">Foretells the Overlord's time of death; tied to Avalin's lost painting.</td></tr>
 <tr><th scope="row" class="name" data-label="Item">Handheld mirror set with bloodstones (125 gp)</th><td class="wk" data-label="Week">85</td><td data-label="Where it came from">Nebo's townhouse</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes"></td></tr>
@@ -398,10 +533,7 @@ table.coin { max-width: 640px; }
 <tr><th scope="row" class="name" data-label="Item">Replica of Oone's holy symbol (25 gp)</th><td class="wk" data-label="Week">10</td><td data-label="Where it came from">Oone of Grale diorama</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes"></td></tr>
 <tr><th scope="row" class="name" data-label="Item">Antiquarium paintings</th><td class="wk" data-label="Week">8</td><td data-label="Where it came from">Antiquarium portrait gallery</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes">Kobolds Playing Poker, Wail of the Banshee, The Tortle Lisa, Infant Clown (50 gp per player); Goblin Market (25 gp, Wk 7); Divine Gothic and Hamsters Across the Stars (50 gp, Wk 6); The Final Banquet (damaged, 12 gp, Wk 5).</td></tr>
 </tbody></table></div>
-</section>
-
-<section class="s" data-group="treasure">
-<h3 id="quest">Quest items, keys and things given away</h3>
+<h4>Quest items, keys and things given away</h4>
 <div class="wrap"><table class="wiki"><thead><tr><th scope="col">Item</th><th scope="col">Wk</th><th scope="col">Where it came from</th><th scope="col">Holder</th><th scope="col">Notes</th></tr></thead><tbody>
 <tr><th scope="row" class="name" data-label="Item">The Druidic texts (seven)</th><td class="wk" data-label="Week">78</td><td data-label="Where it came from">Fountain temple, beating the Freebooters</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes"><strong>Traded</strong> to Sulurm for magic books (Wk 84).</td></tr>
 <tr><th scope="row" class="name" data-label="Item">The Map</th><td class="wk" data-label="Week">62</td><td data-label="Where it came from">Sunken tavern</td><td data-label="Holder"><span class="tag pc">Alton</span></td><td data-label="Notes">Led to the items needed for Alton's oath; all found by Wk 93.</td></tr>
@@ -411,11 +543,8 @@ table.coin { max-width: 640px; }
 <tr><th scope="row" class="name" data-label="Item">Renn's song stone</th><td class="wk" data-label="Week">24</td><td data-label="Where it came from">Hristomilo's robe</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes"><strong>Returned</strong> to Renn Fairchild.</td></tr>
 <tr><th scope="row" class="name" data-label="Item">Catacomb keys</th><td class="wk" data-label="Week">16</td><td data-label="Where it came from">Muncher</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes">Bloodworm, clockwork, cogwheel, knucklebone and sunlit keys to Clockwise III's tomb.</td></tr>
 </tbody></table></div>
-</section>
-
-<section class="s" data-group="treasure">
-<h3 id="coin">Coin log</h3>
-<p class="section-lead">Every “Coin” line from the recaps, totaling 18,509 gp. The recaps don't say whether each amount is per player or split, so treat the total as a rough guide.</p>
+<h4>Coin found, by week</h4>
+<p class="section-lead">The recaps don't say whether each amount is per player or split.</p>
 <div class="wrap"><table class="wiki coin"><thead><tr><th scope="col">Wk</th><th scope="col">Coin</th><th scope="col">Source</th></tr></thead><tbody>
 <tr><td class="wk" data-label="Week">95</td><td class="num" data-label="Coin">1,212 gp</td><td data-label="Source">Sacrificial treasure</td></tr>
 <tr><td class="wk" data-label="Week">93</td><td class="num" data-label="Coin">366 gp</td><td data-label="Source">Tempest Sr.'s corpse</td></tr>
@@ -469,6 +598,7 @@ table.coin { max-width: 640px; }
 <tr><td class="wk" data-label="Week">12</td><td class="num" data-label="Coin">64 gp</td><td data-label="Source">Antiquarium gold and art</td></tr>
 <tr><td class="wk" data-label="Week">3</td><td class="num" data-label="Coin">163 gp</td><td data-label="Source">First Unicorn Bank</td></tr>
 </tbody></table></div>
+</details>
 </section>
 
 <footer>A player's notes on the Dirkmoon campaign.</footer>
@@ -544,6 +674,12 @@ table.coin { max-width: 640px; }
       var sec = t && t.closest('section');
       a.hidden = !!(sec && sec.hidden);
     });
+    var hist = document.querySelector('details.history');
+    if (hist) {
+      var hsec = hist.closest('section');
+      if (terms.length) { if (!hist.dataset.prev) hist.dataset.prev = hist.open ? '1' : '0'; hist.open = !hsec.hidden; }
+      else if (hist.dataset.prev) { hist.open = hist.dataset.prev === '1'; delete hist.dataset.prev; }
+    }
     countEl.textContent = terms.length ? (shown === 1 ? '1 match' : shown + ' matches') : '';
     none.hidden = !(terms.length && shown === 0);
     if (!none.hidden) none.textContent = 'Nothing matches “' + input.value.trim() + '”.';
