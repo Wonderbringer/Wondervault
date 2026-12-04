@@ -29,16 +29,29 @@ nav.toc { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1.5rem 0 0
 #sitenav .mode { padding: .3rem .95rem; border-radius: 999px; color: #C9BEEB; font-weight: 600; font-size: .9rem; letter-spacing: .02em; transition: background .2s, color .2s; }
 #sitenav .mode:hover { color: #fff; }
 #sitenav .mode.active { background: #A08CDA; color: #0b0712; }
-#sitenav .sub { display: flex; gap: .5rem 1.15rem; padding-left: 1.1rem; border-left: 1px solid #2e2e2e; overflow-x: auto; scrollbar-width: none; }
+#sitenav .sub { display: flex; min-width: 0; gap: .5rem 1.15rem; padding-left: 1.1rem; border-left: 1px solid #2e2e2e; overflow-x: auto; scrollbar-width: none; }
 #sitenav .sub::-webkit-scrollbar { display: none; }
 #sitenav .sub[hidden] { display: none; }
 #sitenav .sub a { color: #A9A9A9; font-size: .9rem; padding: .2rem 0; border-bottom: 2px solid transparent; }
 #sitenav .sub a:hover { color: #F2E6D0; }
 #sitenav .sub a.active { color: #F2E6D0; border-bottom-color: #A08CDA; }
+[hidden] { display: none !important; }
+#sitenav .search { position: relative; margin-left: auto; flex: 0 1 15rem; min-width: 9rem; }
+#sitenav .search svg { position: absolute; left: .7rem; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; stroke: #8a8a8a; pointer-events: none; }
+#sitenav .search input { width: 100%; font: inherit; font-size: .9rem; color: #F2E6D0; background: #101010; border: 1px solid #333; border-radius: 999px; padding: .42rem 4.2rem .42rem 2rem; outline: none; }
+#sitenav .search input:focus { border-color: #A08CDA; background: #141118; }
+#sitenav .search input::placeholder { color: #777; }
+#sitenav .search input::-webkit-search-cancel-button { display: none; }
+#sitenav .search .count { position: absolute; right: .85rem; top: 50%; transform: translateY(-50%); font-size: .75rem; color: #9a9a9a; pointer-events: none; }
+#noresults { margin: 2rem 0; color: #BDBDBD; }
 @media (max-width: 860px) {
-  #sitenav { flex-wrap: wrap; }
+  #sitenav { flex-wrap: wrap; gap: .45rem .7rem; }
+  #sitenav .modes { order: 1; }
+  #sitenav .search { order: 2; flex: 1 1 6rem; min-width: 0; margin-left: 0; }
+  #sitenav .sub { order: 3; }
   #sitenav .sub { flex-basis: 100%; padding-left: 0; border-left: 0; padding-top: .15rem; }
 }
+@media (max-width: 480px) { #sitenav .home { display: none; } #sitenav .search .count { display: none; } #sitenav .search input { padding-right: .9rem; } #sitenav .mode { padding: .3rem .8rem; } }
 .section-lead { color: #BDBDBD; margin: 0 0 1rem; max-width: 75ch; }
 .wrap { overflow-x: auto; }
 table.wiki { width: 100%; border-collapse: collapse; font-size: .92rem; }
@@ -87,10 +100,14 @@ table.coin { max-width: 640px; }
 <nav id="sitenav" aria-label="Sections">
 <a href="#top" class="home">Dirkmoon</a>
 <div class="modes"><a class="mode" data-mode="chars" href="#pcs">Characters</a><a class="mode" data-mode="treasure" href="#treasure">Treasure</a></div>
-<div class="sub" data-group="chars"><a href="#pcs">Player characters</a><a href="#allies">Allies</a><a href="#villains">Villains and rivals</a><a href="#gods">Gods and powers</a><a href="#minor">Minor NPCs</a><a href="#guilds">Guilds and factions</a></div>
-<div class="sub" data-group="treasure" hidden><a href="#magic">Magic items</a><a href="#consumables">Potions</a><a href="#books">Scrolls and books</a><a href="#art">Art and gems</a><a href="#quest">Quest items</a><a href="#coin">Coin log</a></div>
+<div class="sub" data-group="chars"><a href="#pcs">PCs</a><a href="#allies">Allies</a><a href="#villains">Villains</a><a href="#gods">Gods</a><a href="#minor">Minor NPCs</a><a href="#guilds">Guilds</a></div>
+<div class="sub" data-group="treasure" hidden><a href="#magic">Magic items</a><a href="#consumables">Potions</a><a href="#books">Scrolls</a><a href="#art">Art and gems</a><a href="#quest">Quest items</a><a href="#coin">Coin</a></div>
+<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search" aria-label="Search characters and treasure" autocomplete="off" spellcheck="false"><span class="count" id="qcount"></span></label>
 </nav>
+<div id="results-top"></div>
+<p id="noresults" hidden></p>
 
+<section class="s" data-group="chars">
 <h2 id="pcs">Player characters</h2>
 <p class="section-lead">Alton, Dodge and Jaehiraa are the current core crew. Birdie and Sable still drop in; the rest are dead or retired.</p>
 <div class="wrap"><table class="wiki"><thead><tr><th scope="col">Image</th><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Group / role</th><th scope="col">How we know them</th><th scope="col">Status and notes</th></tr></thead><tbody>
@@ -110,7 +127,9 @@ table.coin { max-width: 640px; }
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">M</span></td><th scope="row" class="name" data-label="Name">Manuel</th><td data-label="Type"><span class="tag pc">PC (one session)</span></td><td data-label="Group / role">Peace-loving chef</td><td data-label="How we know them">Wk 42</td><td data-label="Status and notes">Guarded the Quicksilver Diamond.</td></tr>
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">J</span></td><th scope="row" class="name" data-label="Name">Justine</th><td data-label="Type"><span class="tag npc">Unclear</span></td><td data-label="Group / role">Sewer-dwelling cleric</td><td data-label="How we know them">Mentioned at the bank job, Wk 2</td><td data-label="Status and notes">Only appears once.</td></tr>
 </tbody></table></div>
+</section>
 
+<section class="s" data-group="chars">
 <h2 id="allies">Allies and friendly NPCs</h2>
 <p class="section-lead">The party's closest allies are Kyla and her parents, Zefar, Ilsheba, Lord Avalin, and the now-feuding K'Nuth and Sly Pouncer.</p>
 <div class="wrap"><table class="wiki"><thead><tr><th scope="col">Image</th><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Group / role</th><th scope="col">How we know them</th><th scope="col">Status and notes</th></tr></thead><tbody>
@@ -139,7 +158,9 @@ table.coin { max-width: 640px; }
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">M</span></td><th scope="row" class="name" data-label="Name">Methuselah</th><td data-label="Type"><span class="tag npc">NPC</span></td><td data-label="Group / role">Giant ape</td><td data-label="How we know them">Freed from the menagerie, Wk 100</td><td data-label="Status and notes">A notable NPC.</td></tr>
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">B</span></td><th scope="row" class="name" data-label="Name">Lady Bluefeather</th><td data-label="Type"><span class="tag npc">NPC</span></td><td data-label="Group / role">Noble</td><td data-label="How we know them">Saved from the Court, Wk 61</td><td data-label="Status and notes"></td></tr>
 </tbody></table></div>
+</section>
 
+<section class="s" data-group="chars">
 <h2 id="villains">Villains, rivals and enemies</h2>
 <p class="section-lead">Granny Sugarcane is the active threat. Pulg, Snowmourn's shape-shifters and Witchfinder Mathilda are still at large; most old villains are dead.</p>
 <div class="wrap"><table class="wiki"><thead><tr><th scope="col">Image</th><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Group / role</th><th scope="col">How we know them</th><th scope="col">Status and notes</th></tr></thead><tbody>
@@ -170,7 +191,9 @@ table.coin { max-width: 640px; }
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">F</span></td><th scope="row" class="name" data-label="Name">Queen Filth</th><td data-label="Type"><span class="tag dead">NPC (dead)</span></td><td data-label="Group / role">Sewer queen of the muckites</td><td data-label="How we know them">Wk 97</td><td data-label="Status and notes">Killed Wk 98.</td></tr>
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">C</span></td><th scope="row" class="name" data-label="Name">Caliban</th><td data-label="Type"><span class="tag dead">NPC (dead)</span></td><td data-label="Group / role">Blue dragon guarding the kraken's whirlpool</td><td data-label="How we know them">Wk 102</td><td data-label="Status and notes">Killed Wk 102.</td></tr>
 </tbody></table></div>
+</section>
 
+<section class="s" data-group="chars">
 <h2 id="gods">Gods, fiends and powers</h2>
 <div class="wrap"><table class="wiki"><thead><tr><th scope="col">Image</th><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Group / role</th><th scope="col">How we know them</th><th scope="col">Status and notes</th></tr></thead><tbody>
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">B</span></td><th scope="row" class="name" data-label="Name">Belphegor</th><td data-label="Type"><span class="tag npc">Power</span></td><td data-label="Group / role">Fiendish duke of mischief and craft</td><td data-label="How we know them">Hired the party against the Necromancers Guild, Wk 17</td><td data-label="Status and notes">Gave them his amulet; resurrected Roschell to torment them (Wk 28).</td></tr>
@@ -180,12 +203,16 @@ table.coin { max-width: 640px; }
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">P</span></td><th scope="row" class="name" data-label="Name">Prutue</th><td data-label="Type"><span class="tag npc">Goddess</span></td><td data-label="Group / role">Elf goddess of chastity and purity</td><td data-label="How we know them">Wk 26</td><td data-label="Status and notes">Her abbey was a front for the blowhorn drug trade.</td></tr>
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">L</span></td><th scope="row" class="name" data-label="Name">Lolth</th><td data-label="Type"><span class="tag npc">Goddess</span></td><td data-label="Group / role">Drow spider goddess</td><td data-label="How we know them">Wk 70</td><td data-label="Status and notes">Her drow sought the spider items that became the Cloak of Arachnida (Wk 70–72).</td></tr>
 </tbody></table></div>
+</section>
 
+<section class="s" data-group="chars">
 <h2 id="minor">Minor and one-off NPCs</h2>
 <ul class="minor">
 <li><strong>Antiquarium (Wk 4–12):</strong> King Jerbanium the giant space hamster, Laura of the “Goblin Market” painting, the wax Oone of Grale, Spring-Step John (wax figure).</li><li><strong>Bank job (Wk 1–3):</strong> Sir Copperpot (bank manager) and Sir Benedict (security chief), both killed; Pinch and Ratface, Thieves Guild members arrested afterward.</li><li><strong>Crimson Bravo's treasure (Wk 13):</strong> Hogknob, leader of the Snot Rocks goblin gang.</li><li><strong>Easy Weasel:</strong> Guard Nud, Guard Lom, Dame Luna, Cowtipper, Staxx the darts hustler, Vrizzk and the Nightrazers.</li><li><strong>Blowhorn ring (Wk 26–27):</strong> Waltazar, Jessir and Rondello the unicorn hunter.</li><li><strong>Catacombs:</strong> Muncher the ghoul (Necromancers Guild groundskeeper); Crusader Jarguul.</li><li><strong>Later:</strong> Dinky (Wk 74); Morfolo, Nebo's apprentice (Wk 86); Gomez, the Overlord's iron golem (Wk 101); doppelgangers of Birdie and Jaehiraa.</li><li><strong>Rivals of the Quicksilvers:</strong> the Mudgrave family (patriarch exposed as a shape-shifter, Wk 52); Putricia Greesleeves of the Oozeum.</li><li><strong>Sable's children:</strong> Crystal and Fable, raised by Dame Jelit.</li>
 </ul>
+</section>
 
+<section class="s" data-group="chars">
 <h2 id="guilds">Guilds and factions</h2>
 <div class="wrap"><table class="wiki"><thead><tr><th scope="col">Group</th><th scope="col">Known members</th><th scope="col">Stance toward the party</th></tr></thead><tbody>
 <tr><th scope="row" class="name" data-label="Group">Court of Shape-Shifters</th><td data-label="Known members">Snowmourn; Uurt (defected); the Mudgrave patriarch; many doppelgangers</td><td data-label="Stance toward the party">Hostile; tried to steal Alton's oath magic. Birdie's origins are here.</td></tr>
@@ -201,8 +228,9 @@ table.coin { max-width: 640px; }
 <tr><th scope="row" class="name" data-label="Group">Quicksilver family</th><td data-label="Known members">Kyla, Tarnuld, Grissica (Dodge by marriage)</td><td data-label="Stance toward the party">Family.</td></tr>
 <tr><th scope="row" class="name" data-label="Group">Swashbuckler's Guild</th><td data-label="Known members">None named yet</td><td data-label="Stance toward the party">Competed for the Druidic texts (Wk 66).</td></tr>
 </tbody></table></div>
+</section>
 
-
+<section class="s intro" data-group="treasure">
 <h2 id="treasure">Treasure</h2>
 <p class="section-lead">Every coin, magic item and oddity in the recaps, newest first in each list. <strong>Holder</strong> is shown only where a recap names one; otherwise it went to the party.</p>
 <div class="stats">
@@ -210,7 +238,9 @@ table.coin { max-width: 640px; }
 <div class="stat"><b>142</b><span>items and treasures tracked</span></div>
 <div class="stat"><b>7,000 gp</b><span>biggest haul: rubies, Wk 69</span></div>
 </div>
+</section>
 
+<section class="s" data-group="treasure">
 <h3 id="magic">Magic items and gear</h3>
 <div class="wrap"><table class="wiki"><thead><tr><th scope="col">Item</th><th scope="col">Wk</th><th scope="col">Where it came from</th><th scope="col">Holder</th><th scope="col">Notes</th></tr></thead><tbody>
 <tr><th scope="row" class="name" data-label="Item">Blessing of Oceanic Wrath</th><td class="wk" data-label="Week">104</td><td data-label="Where it came from">Swearing his oath on the kraken</td><td data-label="Holder"><span class="tag pc">Alton</span></td><td data-label="Notes">A blessing, not an object.</td></tr>
@@ -289,7 +319,9 @@ table.coin { max-width: 640px; }
 <tr><th scope="row" class="name" data-label="Item">Chime of Opening</th><td class="wk" data-label="Week">13</td><td data-label="Where it came from">Crimson Bravo's lost treasure</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes">Opened Flicity's nine locks (Wk 35).</td></tr>
 <tr><th scope="row" class="name" data-label="Item">Wand of Enemy Detection</th><td class="wk" data-label="Week">8</td><td data-label="Where it came from">Mummy's sarcophagus, Antiquarium</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes">Sneep took it; led the party to Tutokrikon.</td></tr>
 </tbody></table></div>
+</section>
 
+<section class="s" data-group="treasure">
 <h3 id="consumables">Potions and consumables</h3>
 <p class="section-lead">One-use items as found. The recaps don't track what has been drunk or spent, so some are likely gone.</p>
 <div class="wrap"><table class="wiki"><thead><tr><th scope="col">Item</th><th scope="col">Wk</th><th scope="col">Where it came from</th><th scope="col">Holder</th><th scope="col">Notes</th></tr></thead><tbody>
@@ -320,7 +352,9 @@ table.coin { max-width: 640px; }
 <tr><th scope="row" class="name" data-label="Item">Potion of Invulnerability</th><td class="wk" data-label="Week">13</td><td data-label="Where it came from">Crimson Bravo's lost treasure</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes"></td></tr>
 <tr><th scope="row" class="name" data-label="Item">Potions of Healing (3) and Greater Healing (1)</th><td class="wk" data-label="Week">3</td><td data-label="Where it came from">First Unicorn Bank</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes"></td></tr>
 </tbody></table></div>
+</section>
 
+<section class="s" data-group="treasure">
 <h3 id="books">Scrolls, tomes and manuals</h3>
 <div class="wrap"><table class="wiki"><thead><tr><th scope="col">Item</th><th scope="col">Wk</th><th scope="col">Where it came from</th><th scope="col">Holder</th><th scope="col">Notes</th></tr></thead><tbody>
 <tr><th scope="row" class="name" data-label="Item">Textbook of Arcane Scribing</th><td class="wk" data-label="Week">87</td><td data-label="Where it came from">Monsters at Dodge's home</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes"></td></tr>
@@ -344,7 +378,9 @@ table.coin { max-width: 640px; }
 <tr><th scope="row" class="name" data-label="Item">Spell Scroll of Modify Memory</th><td class="wk" data-label="Week">37</td><td data-label="Where it came from">Sulurm's library</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes">Probably what restored Kyla's memory (Wk 38).</td></tr>
 <tr><th scope="row" class="name" data-label="Item">Junior Detective's Handbook</th><td class="wk" data-label="Week">37</td><td data-label="Where it came from">Sulurm's library</td><td data-label="Holder"><span class="tag pc">Cylax</span></td><td data-label="Notes"></td></tr>
 </tbody></table></div>
+</section>
 
+<section class="s" data-group="treasure">
 <h3 id="art">Art, gems and valuables</h3>
 <div class="wrap"><table class="wiki"><thead><tr><th scope="col">Item</th><th scope="col">Wk</th><th scope="col">Where it came from</th><th scope="col">Holder</th><th scope="col">Notes</th></tr></thead><tbody>
 <tr><th scope="row" class="name" data-label="Item">Death Knell in Dirkmoon (old masterpiece)</th><td class="wk" data-label="Week">101</td><td data-label="Where it came from">Stolen from the Overlord's private gallery</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes">Foretells the Overlord's time of death; tied to Avalin's lost painting.</td></tr>
@@ -362,7 +398,9 @@ table.coin { max-width: 640px; }
 <tr><th scope="row" class="name" data-label="Item">Replica of Oone's holy symbol (25 gp)</th><td class="wk" data-label="Week">10</td><td data-label="Where it came from">Oone of Grale diorama</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes"></td></tr>
 <tr><th scope="row" class="name" data-label="Item">Antiquarium paintings</th><td class="wk" data-label="Week">8</td><td data-label="Where it came from">Antiquarium portrait gallery</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes">Kobolds Playing Poker, Wail of the Banshee, The Tortle Lisa, Infant Clown (50 gp per player); Goblin Market (25 gp, Wk 7); Divine Gothic and Hamsters Across the Stars (50 gp, Wk 6); The Final Banquet (damaged, 12 gp, Wk 5).</td></tr>
 </tbody></table></div>
+</section>
 
+<section class="s" data-group="treasure">
 <h3 id="quest">Quest items, keys and things given away</h3>
 <div class="wrap"><table class="wiki"><thead><tr><th scope="col">Item</th><th scope="col">Wk</th><th scope="col">Where it came from</th><th scope="col">Holder</th><th scope="col">Notes</th></tr></thead><tbody>
 <tr><th scope="row" class="name" data-label="Item">The Druidic texts (seven)</th><td class="wk" data-label="Week">78</td><td data-label="Where it came from">Fountain temple, beating the Freebooters</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes"><strong>Traded</strong> to Sulurm for magic books (Wk 84).</td></tr>
@@ -373,7 +411,9 @@ table.coin { max-width: 640px; }
 <tr><th scope="row" class="name" data-label="Item">Renn's song stone</th><td class="wk" data-label="Week">24</td><td data-label="Where it came from">Hristomilo's robe</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes"><strong>Returned</strong> to Renn Fairchild.</td></tr>
 <tr><th scope="row" class="name" data-label="Item">Catacomb keys</th><td class="wk" data-label="Week">16</td><td data-label="Where it came from">Muncher</td><td data-label="Holder"><span class="muted">Party</span></td><td data-label="Notes">Bloodworm, clockwork, cogwheel, knucklebone and sunlit keys to Clockwise III's tomb.</td></tr>
 </tbody></table></div>
+</section>
 
+<section class="s" data-group="treasure">
 <h3 id="coin">Coin log</h3>
 <p class="section-lead">Every “Coin” line from the recaps, totaling 18,509 gp. The recaps don't say whether each amount is per player or split, so treat the total as a rough guide.</p>
 <div class="wrap"><table class="wiki coin"><thead><tr><th scope="col">Wk</th><th scope="col">Coin</th><th scope="col">Source</th></tr></thead><tbody>
@@ -429,6 +469,7 @@ table.coin { max-width: 640px; }
 <tr><td class="wk" data-label="Week">12</td><td class="num" data-label="Coin">64 gp</td><td data-label="Source">Antiquarium gold and art</td></tr>
 <tr><td class="wk" data-label="Week">3</td><td class="num" data-label="Coin">163 gp</td><td data-label="Source">First Unicorn Bank</td></tr>
 </tbody></table></div>
+</section>
 
 <footer>A player's notes on the Dirkmoon campaign.</footer>
 </main>
@@ -442,7 +483,7 @@ table.coin { max-width: 640px; }
   var lastMode = null;
   function update() {
     var y = window.scrollY + 130;
-    var mode = treasure && treasure.offsetTop <= y ? 'treasure' : 'chars';
+    var mode = treasure && treasure.offsetParent !== null && treasure.offsetTop <= y ? 'treasure' : 'chars';
     if (mode !== lastMode) {
       groups.chars.hidden = mode !== 'chars';
       groups.treasure.hidden = mode !== 'treasure';
@@ -451,7 +492,7 @@ table.coin { max-width: 640px; }
       lastMode = mode;
     }
     var g = groups[mode], links = linksOf(g), current = -1;
-    links.forEach(function (l, i) { var t = document.getElementById(l.getAttribute('href').slice(1)); if (t && t.offsetTop <= y) current = i; });
+    links.forEach(function (l, i) { var t = document.getElementById(l.getAttribute('href').slice(1)); if (t && t.offsetParent !== null && t.offsetTop <= y) current = i; });
     links.forEach(function (l, i) { l.classList.toggle('active', i === current); });
     if (current >= 0 && g.scrollWidth > g.clientWidth) {
       var l = links[current];
@@ -461,7 +502,61 @@ table.coin { max-width: 640px; }
   var ticking = false;
   window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { update(); ticking = false; }); } }, { passive: true });
   window.addEventListener('resize', update);
+  window.__navUpdate = function () { lastMode = null; update(); };
   update();
+})();
+</script>
+<script>
+(function () {
+  var input = document.getElementById('q'), countEl = document.getElementById('qcount');
+  var none = document.getElementById('noresults'), topMark = document.getElementById('results-top');
+  var nav = document.getElementById('sitenav');
+  function norm(t) { return t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/['‘’]/g, '').replace(/[“”]/g, '"'); }
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section.s:not(.intro)'));
+  var intro = document.querySelector('section.intro');
+  var items = [];
+  sections.forEach(function (sec) {
+    Array.prototype.forEach.call(sec.querySelectorAll('table.wiki tbody tr, ul.minor li'), function (el) {
+      items.push({ el: el, sec: sec, text: norm(el.textContent + ' ' + sec.querySelector('h2,h3').textContent) });
+    });
+  });
+  var timer = null;
+  function run() {
+    var q = norm(input.value.trim()), terms = q.split(/\s+/).filter(Boolean), shown = 0;
+    var secHits = new Map();
+    items.forEach(function (it) {
+      var ok = terms.every(function (t) { return it.text.indexOf(t) !== -1; });
+      it.el.hidden = !ok;
+      if (ok) { shown++; secHits.set(it.sec, true); }
+    });
+    var anyTreasure = false;
+    sections.forEach(function (sec) {
+      var vis = !terms.length || secHits.has(sec);
+      sec.hidden = !vis;
+      if (vis && sec.dataset.group === 'treasure') anyTreasure = true;
+    });
+    if (intro) {
+      intro.hidden = terms.length > 0 && !anyTreasure;
+      Array.prototype.forEach.call(intro.querySelectorAll('p, .stats'), function (el) { el.hidden = terms.length > 0; });
+    }
+    Array.prototype.forEach.call(nav.querySelectorAll('.sub a'), function (a) {
+      var t = document.getElementById(a.getAttribute('href').slice(1));
+      var sec = t && t.closest('section');
+      a.hidden = !!(sec && sec.hidden);
+    });
+    countEl.textContent = terms.length ? (shown === 1 ? '1 match' : shown + ' matches') : '';
+    none.hidden = !(terms.length && shown === 0);
+    if (!none.hidden) none.textContent = 'Nothing matches “' + input.value.trim() + '”.';
+    var target = topMark.getBoundingClientRect().top + window.scrollY - nav.offsetHeight - 8;
+    if (terms.length && window.scrollY > target) window.scrollTo({ top: target, behavior: 'instant' });
+    if (window.__navUpdate) window.__navUpdate();
+  }
+  input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 80); });
+  input.addEventListener('keydown', function (e) { if (e.key === 'Escape') { input.value = ''; run(); input.blur(); } });
+  document.addEventListener('keydown', function (e) {
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') { e.preventDefault(); input.focus(); }
+  });
 })();
 </script>
 </body>
