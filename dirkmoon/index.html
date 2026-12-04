@@ -71,6 +71,24 @@ td.pic img, .placeholder { width: 64px; height: 64px; border-radius: 8px; object
 .rel { font-size: .85rem; color: #D9CFF2; }
 .rel b { font-weight: 600; color: #A08CDA; font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; margin-right: .3rem; }
 .tag.fam { color: #E8C872; border-color: #5c4b1e; }
+.pcs { display: grid; gap: 1.25rem; }
+.pccard { display: grid; grid-template-columns: 180px 1fr; gap: 1.6rem; padding: 1.4rem; background: #0b0a0d; border: 1px solid #2a2433; border-radius: 14px; }
+.pc-pic img, .pc-pic .placeholder { width: 180px; height: 180px; border-radius: 12px; object-fit: cover; display: flex; font-size: 3rem; }
+.pc-name { font-family: 'EB Garamond', Garamond, Georgia, serif; font-weight: 600; color: #F2E6D0; font-size: 1.8rem; margin: 0 0 .2rem; display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+.pc-name .tag { font-family: system-ui, sans-serif; }
+.pc-role { margin: 0; color: #C9BEEB; }
+.pc-how { margin: .1rem 0 .8rem; color: #8a8a8a; font-size: .9rem; }
+.pccard .rels { flex-direction: row; flex-wrap: wrap; gap: .35rem 1.2rem; }
+.pc-body > p { max-width: 75ch; }
+.backstory { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid #221e29; max-width: 75ch; }
+.backstory .label { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: #A08CDA; font-weight: 600; }
+.backstory p { margin: .4rem 0; }
+.backstory p.muted { color: #6f6f6f; font-style: italic; }
+@media (max-width: 700px) {
+  .pccard { grid-template-columns: 1fr; gap: 1rem; padding: 1rem; }
+  .pc-pic img, .pc-pic .placeholder { width: 120px; height: 120px; }
+  .pc-name { font-size: 1.5rem; }
+}
 ul.minor li { margin: .35rem 0; }
 strong { color: #F2E6D0; }
 footer { margin-top: 4rem; color: #6f6f6f; font-size: .8rem; }
@@ -125,7 +143,7 @@ details.history > summary:hover { color: #C9BEEB; }
 <nav id="sitenav" aria-label="Sections">
 <a href="#top" class="home">Dirkmoon</a>
 <div class="modes"><a class="mode" data-mode="chars" href="#pcs">Characters</a><a class="mode" data-mode="treasure" href="#treasure">Treasure</a></div>
-<div class="sub" data-group="chars"><a href="#pcs">PCs</a><a href="#allies">Allies</a><a href="#familiars">Familiars</a><a href="#villains">Villains</a><a href="#gods">Gods</a><a href="#minor">Minor NPCs</a><a href="#guilds">Guilds</a></div>
+<div class="sub" data-group="chars"><a href="#pcs">PCs</a><a href="#former">Former PCs</a><a href="#allies">Allies</a><a href="#familiars">Familiars</a><a href="#villains">Villains</a><a href="#gods">Gods</a><a href="#minor">Minor NPCs</a><a href="#guilds">Guilds</a></div>
 <div class="sub" data-group="treasure" hidden><a href="#gold">Gold</a><a href="#inv-alton">Alton</a><a href="#inv-dodge">Dodge</a><a href="#inv-jaehiraa">Jaehiraa</a><a href="#inv-birdie">Birdie</a><a href="#inv-sable">Sable</a><a href="#shared">Shared</a><a href="#cards">Item cards</a><a href="#history">History</a></div>
 <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search" aria-label="Search characters and treasure" autocomplete="off" spellcheck="false"><span class="count" id="qcount"></span></label>
 </nav>
@@ -134,16 +152,73 @@ details.history > summary:hover { color: #C9BEEB; }
 
 <section class="s" data-group="chars">
 <h2 id="pcs">Player characters</h2>
-<p class="section-lead">Alton, Dodge and Jaehiraa are the current core crew. Birdie and Sable still drop in; the rest are dead or retired.</p>
+<p class="section-lead">The current crew. Alton, Dodge and Jaehiraa play most weeks; Birdie and Sebastian drop in.</p>
+<div class="pcs">
+<article class="pccard">
+<div class="pc-pic"><img src="images/alton.jpg" alt="Alton (a.k.a. Tempest)" loading="lazy"></div>
+<div class="pc-body">
+<h3 class="pc-name">Alton (a.k.a. Tempest) <span class="tag pc">PC</span></h3>
+<p class="pc-role">Heir to the Tempest Fleet; druid bound by an oceanic oath</p>
+<p class="pc-how">Joined at Ramazith's Tower, Wk 57</p>
+<div class="rels"><span class="rel"><b>Familiar</b> Briny, an iguana who rides on his shoulder</span><span class="rel"><b>Mother</b> Ilsheba</span></div>
+<p>Active. Son of pirate Tempest Sr. and Ilsheba. A mind-flayer pod split him from Tempest (Wk 74); rejoined Wk 78. Swore his oath for himself (Wk 104). His fleet mutinied during the lost year.</p>
+<div class="backstory"><span class="label">Backstory</span><p class="muted">Coming soon.</p></div>
+</div>
+</article>
+<article class="pccard">
+<div class="pc-pic"><img src="images/dodge.jpg" alt="Dodge" loading="lazy"></div>
+<div class="pc-body">
+<h3 class="pc-name">Dodge <span class="tag pc">PC</span></h3>
+<p class="pc-role">Thief; married into the Quicksilver family</p>
+<p class="pc-how">Joined while casing the Easy Weasel, Wk 28</p>
+<div class="rels"><span class="rel"><b>Partner</b> Kyla Quicksilver, her wife (married Wk 91)</span><span class="rel"><b>Child</b> Baby with Kyla, swapped for a changeling by Granny Sugarcane</span><span class="rel"><b>Familiar</b> Winky, a one-eyed cat</span><span class="rel"><b>Homunculus</b> A tiny mix of Winky and Dodge</span></div>
+<p>Active. Married Kyla (Wk 91), was killed by Tutokrikon at the wedding, reincarnated as a halfling. Her baby was swapped for a changeling.</p>
+<div class="backstory"><span class="label">Backstory</span><p class="muted">Coming soon.</p></div>
+</div>
+</article>
+<article class="pccard">
+<div class="pc-pic"><img src="images/jaehiraa.jpg" alt="Jaehiraa" loading="lazy"></div>
+<div class="pc-body">
+<h3 class="pc-name">Jaehiraa <span class="tag pc">PC</span></h3>
+<p class="pc-role">Fashionable forger</p>
+<p class="pc-how">Joined on the Black Tentacle, Wk 38</p>
+<div class="rels"><span class="rel"><b>Partner</b> Lord Avalin, old flame (now engaged to Vivette)</span><span class="rel"><b>Familiar</b> Zoro, a black-and-white cat</span></div>
+<p>Active. Wields Winterfang, a sentient rapier (now Greater Winterfang). Beheaded Krovas (Wk 71). Old flame of Lord Avalin. Lost her artistic proficiency (Wk 105).</p>
+<div class="backstory"><span class="label">Backstory</span><p class="muted">Coming soon.</p></div>
+</div>
+</article>
+<article class="pccard">
+<div class="pc-pic"><img src="images/birdie.jpg" alt="Birdie" loading="lazy"></div>
+<div class="pc-body">
+<h3 class="pc-name">Birdie <span class="tag pc">PC</span></h3>
+<p class="pc-role">Confidence artist; changeling with roots in the Court of Shape-Shifters</p>
+<p class="pc-how">Joined beneath the Easy Weasel, Wk 31</p>
+
+<p>Drop-in, last seen Wk 95. Reclaimed her changeling powers (Wk 50). Killed Nebo by turning him into a turtle in a Bag of Holding.</p>
+<div class="backstory"><span class="label">Backstory</span><p class="muted">Coming soon.</p></div>
+</div>
+</article>
+<article class="pccard">
+<div class="pc-pic"><img src="images/sebastian.jpg" alt="Sebastian Levone" loading="lazy"></div>
+<div class="pc-body">
+<h3 class="pc-name">Sebastian Levone <span class="tag pc">PC, later a helper</span></h3>
+<p class="pc-role">Warlock</p>
+<p class="pc-how">Joined the hunt for Bravo's treasure, Wk 13</p>
+
+<p>Vaporized Wk 27; came back as a celestial aasimar warlock (Wk 56). A shape-shifter impersonated him; the real one was rescued Wk 100. Told the shape-shifters Ilsheba is Alton's mom.</p>
+<div class="backstory"><span class="label">Backstory</span><p class="muted">Coming soon.</p></div>
+</div>
+</article>
+</div>
+</section>
+
+<section class="s" data-group="chars">
+<h2 id="former">Former player characters</h2>
+<p class="section-lead">Characters who have died or whose players have left the game.</p>
 <div class="wrap"><table class="wiki"><thead><tr><th scope="col">Image</th><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Group / role</th><th scope="col">How we know them</th><th scope="col">Status and notes</th></tr></thead><tbody>
-<tr><td class="pic" data-label="Image"><img src="images/alton.jpg" alt="Alton (a.k.a. Tempest)" loading="lazy"></td><th scope="row" class="name" data-label="Name">Alton (a.k.a. Tempest)</th><td data-label="Type"><span class="tag pc">PC</span></td><td data-label="Group / role">Heir to the Tempest Fleet; druid bound by an oceanic oath</td><td data-label="How we know them">Joined at Ramazith's Tower, Wk 57</td><td data-label="Status and notes"><div class="rels"><span class="rel"><b>Companion</b> A lizard rides on his shoulder (see Familiars)</span><span class="rel"><b>Mother</b> Ilsheba</span></div>Active. Son of pirate Tempest Sr. and Ilsheba. A mind-flayer pod split him from Tempest (Wk 74); rejoined Wk 78. Swore his oath for himself (Wk 104). His fleet mutinied during the lost year.</td></tr>
-<tr><td class="pic" data-label="Image"><img src="images/dodge.jpg" alt="Dodge" loading="lazy"></td><th scope="row" class="name" data-label="Name">Dodge</th><td data-label="Type"><span class="tag pc">PC</span></td><td data-label="Group / role">Thief; married into the Quicksilver family</td><td data-label="How we know them">Joined while casing the Easy Weasel, Wk 28</td><td data-label="Status and notes"><div class="rels"><span class="rel"><b>Partner</b> Kyla Quicksilver, his wife (married Wk 91)</span><span class="rel"><b>Child</b> Baby with Kyla, swapped for a changeling by Granny Sugarcane</span></div>Active. Married Kyla (Wk 91), was killed by Tutokrikon at the wedding, reincarnated as a halfling. His baby was swapped for a changeling.</td></tr>
-<tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">J</span></td><th scope="row" class="name" data-label="Name">Jaehiraa</th><td data-label="Type"><span class="tag pc">PC</span></td><td data-label="Group / role">Fashionable forger</td><td data-label="How we know them">Joined on the Black Tentacle, Wk 38</td><td data-label="Status and notes"><div class="rels"><span class="rel"><b>Partner</b> Lord Avalin, old flame (now engaged to Vivette)</span><span class="rel"><b>Familiar</b> Yes; name and form not recorded (see Familiars)</span></div>Active. Wields Winterfang, a sentient rapier (now Greater Winterfang). Beheaded Krovas (Wk 71). Old flame of Lord Avalin. Lost her artistic proficiency (Wk 105).</td></tr>
-<tr><td class="pic" data-label="Image"><img src="images/birdie.jpg" alt="Birdie" loading="lazy"></td><th scope="row" class="name" data-label="Name">Birdie</th><td data-label="Type"><span class="tag pc">PC</span></td><td data-label="Group / role">Confidence artist; changeling with roots in the Court of Shape-Shifters</td><td data-label="How we know them">Joined beneath the Easy Weasel, Wk 31</td><td data-label="Status and notes">Drop-in, last seen Wk 95. Reclaimed her changeling powers (Wk 50). Killed Nebo by turning him into a turtle in a Bag of Holding.</td></tr>
-<tr><td class="pic" data-label="Image"><img src="images/sable.jpg" alt="Sable, “The Oathbreaker”" loading="lazy"></td><th scope="row" class="name" data-label="Name">Sable, “The Oathbreaker”</th><td data-label="Type"><span class="tag pc">PC</span></td><td data-label="Group / role">Turncoat crusader (ex-Crusaders Guild); can control undead</td><td data-label="How we know them">Founding crew, bank job Wk 1</td><td data-label="Status and notes"><div class="rels"><span class="rel"><b>Partner</b> Shelly, her wife (married Wk 9; died Wk 27)</span><span class="rel"><b>Children</b> Crystal and Fable, raised by Dame Jelit</span></div>Drop-in, last seen Wk 66 (died, got better). Married Shelly (Wk 9). Her kids Crystal and Fable live with Dame Jelit.</td></tr>
-<tr><td class="pic" data-label="Image"><img src="images/sephy.jpg" alt="Sephy" loading="lazy"></td><th scope="row" class="name" data-label="Name">Sephy</th><td data-label="Type"><span class="tag pc">PC</span></td><td data-label="Group / role">Tuna hunter; divine caster</td><td data-label="How we know them">Joined in the Antiquarium, Wk 10</td><td data-label="Status and notes">Last seen Wk 55. Landed the killing blow on Tutokrikon the first time (Wk 12).</td></tr>
-<tr><td class="pic" data-label="Image"><img src="images/sebastian.jpg" alt="Sebastian Levone" loading="lazy"></td><th scope="row" class="name" data-label="Name">Sebastian Levone</th><td data-label="Type"><span class="tag pc">PC, later a helper</span></td><td data-label="Group / role">Warlock</td><td data-label="How we know them">Joined the hunt for Bravo's treasure, Wk 13</td><td data-label="Status and notes">Vaporized Wk 27; came back as a celestial aasimar warlock (Wk 56). A shape-shifter impersonated him; the real one was rescued Wk 100. Told the shape-shifters Ilsheba is Alton's mom.</td></tr>
-<tr><td class="pic" data-label="Image"><img src="images/bravo.jpg" alt="Crimson Bravo" loading="lazy"></td><th scope="row" class="name" data-label="Name">Crimson Bravo</th><td data-label="Type"><span class="tag dead">PC (dead)</span></td><td data-label="Group / role">Merciless mercenary</td><td data-label="How we know them">Founding crew, Wk 1</td><td data-label="Status and notes">Killed by Tutokrikon, Wk 12. Found petrified with his goblins in the Underdark (Wk 70).</td></tr>
+<tr><td class="pic" data-label="Image"><img src="images/sable.jpg" alt="Sable, “The Oathbreaker”" loading="lazy"></td><th scope="row" class="name" data-label="Name">Sable, “The Oathbreaker”</th><td data-label="Type"><span class="tag pc">PC (retired)</span></td><td data-label="Group / role">Turncoat crusader (ex-Crusaders Guild); can control undead</td><td data-label="How we know them">Founding crew, bank job Wk 1</td><td data-label="Status and notes"><div class="rels"><span class="rel"><b>Partner</b> Shelly, her wife (married Wk 9; died Wk 27)</span><span class="rel"><b>Children</b> Crystal and Fable, raised by Dame Jelit</span></div>Last seen Wk 66 (died, got better). Married Shelly (Wk 9). Her kids Crystal and Fable live with Dame Jelit.</td></tr>
+<tr><td class="pic" data-label="Image"><img src="images/sephy.jpg" alt="Sephy" loading="lazy"></td><th scope="row" class="name" data-label="Name">Sephy</th><td data-label="Type"><span class="tag pc">PC (retired)</span></td><td data-label="Group / role">Tuna hunter; divine caster</td><td data-label="How we know them">Joined in the Antiquarium, Wk 10</td><td data-label="Status and notes">Last seen Wk 55. Landed the killing blow on Tutokrikon the first time (Wk 12).</td></tr>
+<tr><td class="pic" data-label="Image"><img src="images/bravo.jpg" alt="Crimson Bravo" loading="lazy"></td><th scope="row" class="name" data-label="Name">Crimson Bravo</th><td data-label="Type"><span class="tag dead">PC (dead)</span></td><td data-label="Group / role">Merciless mercenary</td><td data-label="How we know them">Founding crew, Wk 1</td><td data-label="Status and notes">Killed by Tutokrikon, Wk 12. Found petrified with his goblins in the Underdark (Wk 70). Still dead: the “Bravo” who has been turning up since is a doppelganger.</td></tr>
 <tr><td class="pic" data-label="Image"><img src="images/shelly.jpg" alt="Shelly Shellington, “the Shellinator”" loading="lazy"></td><th scope="row" class="name" data-label="Name">Shelly Shellington, “the Shellinator”</th><td data-label="Type"><span class="tag dead">PC (dead)</span></td><td data-label="Group / role">Third-generation jailbird</td><td data-label="How we know them">Founding crew, Wk 1</td><td data-label="Status and notes"><div class="rels"><span class="rel"><b>Partner</b> Sable, her wife (married Wk 9)</span><span class="rel"><b>Sibling</b> Roschell, her twin</span></div>Married Sable (Wk 9). Vaporized in the blowhorn lab, Wk 27. Twin of Roschell.</td></tr>
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">T</span></td><th scope="row" class="name" data-label="Name">Teth</th><td data-label="Type"><span class="tag pc">PC (retired)</span></td><td data-label="Group / role">Plane-hopper</td><td data-label="How we know them">Wk 10–25</td><td data-label="Status and notes"><div class="rels"><span class="rel"><b>Partner</b> Renn Fairchild, a romance begun Wk 23</span></div>Romanced Renn Fairchild.</td></tr>
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">BV</span></td><th scope="row" class="name" data-label="Name">Boar-bait the Very Big</th><td data-label="Type"><span class="tag pc">PC (retired)</span></td><td data-label="Group / role">Goblin strongman</td><td data-label="How we know them">Wk 17–31</td><td data-label="Status and notes">Cut off his own possessed hand (it got better).</td></tr>
@@ -158,7 +233,7 @@ details.history > summary:hover { color: #C9BEEB; }
 <h2 id="allies">Allies and friendly NPCs</h2>
 <p class="section-lead">The party's closest allies are Kyla and her parents, Zefar, Ilsheba, Lord Avalin, and the now-feuding K'Nuth and Sly Pouncer.</p>
 <div class="wrap"><table class="wiki"><thead><tr><th scope="col">Image</th><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Group / role</th><th scope="col">How we know them</th><th scope="col">Status and notes</th></tr></thead><tbody>
-<tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">KQ</span></td><th scope="row" class="name" data-label="Name">Kyla Quicksilver</th><td data-label="Type"><span class="tag npc">NPC</span></td><td data-label="Group / role">Quicksilver family</td><td data-label="How we know them">Dodge's beloved; rescued from Hexbeard's ship, Wk 38</td><td data-label="Status and notes"><div class="rels"><span class="rel"><b>Partner</b> Dodge, her husband (married Wk 91)</span></div>Married Dodge (Wk 91). Had his baby with fairy magic; Granny Sugarcane swapped it for a changeling.</td></tr>
+<tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">KQ</span></td><th scope="row" class="name" data-label="Name">Kyla Quicksilver</th><td data-label="Type"><span class="tag npc">NPC</span></td><td data-label="Group / role">Quicksilver family</td><td data-label="How we know them">Dodge's beloved; rescued from Hexbeard's ship, Wk 38</td><td data-label="Status and notes"><div class="rels"><span class="rel"><b>Partner</b> Dodge, her wife (married Wk 91)</span></div>Married Dodge (Wk 91). Had their baby with fairy magic; Granny Sugarcane swapped it for a changeling.</td></tr>
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">TG</span></td><th scope="row" class="name" data-label="Name">Tarnuld and Grissica Quicksilver</th><td data-label="Type"><span class="tag npc">NPC</span></td><td data-label="Group / role">Quicksilver family</td><td data-label="How we know them">Kyla's parents; hired the party to guard the cursed Quicksilver Diamond, Wk 42</td><td data-label="Status and notes">Wanted by the Crusaders Guild for devil worship. Owe Granny Sugarcane a favor (Wk 90).</td></tr>
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">K</span></td><th scope="row" class="name" data-label="Name">K'Nuth</th><td data-label="Type"><span class="tag npc">NPC ally</span></td><td data-label="Group / role">Novice of Friar Dink, church of Issick of the Jug</td><td data-label="How we know them">Joined the party in the catacombs with Sly Pouncer, Wk 69</td><td data-label="Status and notes">Died and got better (Wk 69). Her singing fills the church's coffers. Now enemies with Sly Pouncer. Wanted for the Granny Sugarcane job.</td></tr>
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">SP</span></td><th scope="row" class="name" data-label="Name">Sly Pouncer</th><td data-label="Type"><span class="tag npc">NPC ally</span></td><td data-label="Group / role">Pulg's racketeering syndicate</td><td data-label="How we know them">Came with K'Nuth, Wk 69</td><td data-label="Status and notes">Runs “protection” rackets for Pulg, who wants K'Nuth's church money. Wanted for the Granny Sugarcane job.</td></tr>
@@ -189,8 +264,10 @@ details.history > summary:hover { color: #C9BEEB; }
 <h2 id="familiars">Familiars and pets</h2>
 <p class="section-lead">The party's animal companions and the familiars they've met. Jaehiraa's familiar is the most-resummoned creature in Dirkmoon.</p>
 <div class="wrap"><table class="wiki"><thead><tr><th scope="col">Image</th><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Group / role</th><th scope="col">How we know them</th><th scope="col">Status and notes</th></tr></thead><tbody>
-<tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">J</span></td><th scope="row" class="name" data-label="Name">Jaehiraa's familiar</th><td data-label="Type"><span class="tag fam">Familiar</span></td><td data-label="Group / role">Bonded to Jaehiraa (find familiar)</td><td data-label="How we know them">Stole the Freebooters' letter, Wk 39</td><td data-label="Status and notes">Name and form not recorded yet. Resummoned at least four times for 10 gp (Mar 26, Apr 9, Jun 18 and Oct 15).</td></tr>
-<tr><td class="pic" data-label="Image"><img src="images/alton-lizard.jpg" alt="Alton&#x27;s lizard" loading="lazy"></td><th scope="row" class="name" data-label="Name">Alton's lizard</th><td data-label="Type"><span class="tag fam">Companion?</span></td><td data-label="Group / role">Rides on Alton's shoulder</td><td data-label="How we know them">Shown in Alton's portrait</td><td data-label="Status and notes">Not in the recaps; name, and whether it's a familiar or a pet, unknown.</td></tr>
+<tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">W</span></td><th scope="row" class="name" data-label="Name">Winky</th><td data-label="Type"><span class="tag fam">Familiar</span></td><td data-label="Group / role">Dodge's one-eyed cat</td><td data-label="How we know them">Dodge's familiar</td><td data-label="Status and notes"></td></tr>
+<tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">D</span></td><th scope="row" class="name" data-label="Name">Dodge's homunculus</th><td data-label="Type"><span class="tag fam">Homunculus</span></td><td data-label="Group / role">Dodge's tiny sidekick</td><td data-label="How we know them">Dodge's homunculus</td><td data-label="Status and notes">A tiny combination of Winky and Dodge. Probably the “Dinky” of Wk 74 and Ross's “Dinky (homunculus)” stat block from Apr 10.</td></tr>
+<tr><td class="pic" data-label="Image"><img src="images/zoro.jpg" alt="Zoro" loading="lazy"></td><th scope="row" class="name" data-label="Name">Zoro</th><td data-label="Type"><span class="tag fam">Familiar</span></td><td data-label="Group / role">Jaehiraa's black-and-white cat</td><td data-label="How we know them">Jaehiraa's familiar</td><td data-label="Status and notes">Stole the Freebooters' letter, Wk 39. Resummoned at least four times for 10 gp (Mar 26, Apr 9, Jun 18 and Oct 15).</td></tr>
+<tr><td class="pic" data-label="Image"><img src="images/alton-lizard.jpg" alt="Briny" loading="lazy"></td><th scope="row" class="name" data-label="Name">Briny</th><td data-label="Type"><span class="tag fam">Familiar</span></td><td data-label="Group / role">Alton's iguana</td><td data-label="How we know them">Rides on Alton's shoulder</td><td data-label="Status and notes"></td></tr>
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">J</span></td><th scope="row" class="name" data-label="Name">Jeremy</th><td data-label="Type"><span class="tag fam">Pet</span></td><td data-label="Group / role">The party's giant fire beetle</td><td data-label="How we know them">Traded from Baltoc, Wk 31</td><td data-label="Status and notes">Absorbed an antimagic lantern's power; casts antimagic field once a year. Got the party past the Easy Weasel's alarms (Wk 32).</td></tr>
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">T</span></td><th scope="row" class="name" data-label="Name">Thordorno</th><td data-label="Type"><span class="tag fam">Familiar</span></td><td data-label="Group / role">Ratagast the rat wizard's eagle</td><td data-label="How we know them">Brought Ratagast's call for help, Wk 21</td><td data-label="Status and notes">Carried Ratagast's posthumous message, which led to cloning him (Wk 22).</td></tr>
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">EW</span></td><th scope="row" class="name" data-label="Name">Easy Weasel homunculi</th><td data-label="Type"><span class="tag fam">Familiars</span></td><td data-label="Group / role">The Weasel's warlocks</td><td data-label="How we know them">Explained by the Jolly Hatchet, Wk 24</td><td data-label="Status and notes">Spies that let warlocks watch the floor from the Scrying Room below.</td></tr>
@@ -210,7 +287,7 @@ details.history > summary:hover { color: #C9BEEB; }
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">RS</span></td><th scope="row" class="name" data-label="Name">Roschell Shellington</th><td data-label="Type"><span class="tag npc">NPC</span></td><td data-label="Group / role">Druidic witch raised by Belphegor; Shelly's twin</td><td data-label="How we know them">Wk 28</td><td data-label="Status and notes">Blames the party for Shelly's and Sebastian's deaths. Status unknown.</td></tr>
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">SI</span></td><th scope="row" class="name" data-label="Name">Sulurm the Inkleech</th><td data-label="Type"><span class="tag npc">NPC (shady)</span></td><td data-label="Group / role">Runs the Inkworks; trades in magic tomes</td><td data-label="How we know them">Library heist, Wk 37</td><td data-label="Status and notes">Traded tomes for the Druidic texts (Wk 84). Sold the Quicksilver secret to Nebo.</td></tr>
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">O</span></td><th scope="row" class="name" data-label="Name">The Overlord</th><td data-label="Type"><span class="tag npc">NPC (neutral)</span></td><td data-label="Group / role">Ruler of Dirkmoon; owns the menagerie and gallery</td><td data-label="How we know them">Gallery tour, Wk 101</td><td data-label="Status and notes">Loved watching the party rob him. Hides daily at the hour of death foretold by the Death Knell painting.</td></tr>
-<tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">T</span></td><th scope="row" class="name" data-label="Name">King Tutokrikon</th><td data-label="Type"><span class="tag foe">NPC villain</span></td><td data-label="Group / role">Mummy king of the Antiquarium</td><td data-label="How we know them">Wk 9</td><td data-label="Status and notes">Killed Bravo; slain Wk 12. Returned to kill Dodge at his wedding (Wk 91).</td></tr>
+<tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">T</span></td><th scope="row" class="name" data-label="Name">King Tutokrikon</th><td data-label="Type"><span class="tag foe">NPC villain</span></td><td data-label="Group / role">Mummy king of the Antiquarium</td><td data-label="How we know them">Wk 9</td><td data-label="Status and notes">Killed Bravo; slain Wk 12. Returned to kill Dodge at her wedding (Wk 91).</td></tr>
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">X</span></td><th scope="row" class="name" data-label="Name">Inquisitor Xerz</th><td data-label="Type"><span class="tag npc">NPC</span></td><td data-label="Group / role">Zealots Guild</td><td data-label="How we know them">Hunting Cylax, Wk 39</td><td data-label="Status and notes">Status unknown.</td></tr>
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">Z</span></td><th scope="row" class="name" data-label="Name">Zazon</th><td data-label="Type"><span class="tag npc">NPC</span></td><td data-label="Group / role">Half-dragon leader of the Dragon Claws; Cylax's brother</td><td data-label="How we know them">Captured, Wk 37</td><td data-label="Status and notes">Last seen Wk 40.</td></tr>
 <tr><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">O</span></td><th scope="row" class="name" data-label="Name">Ock'lahr</th><td data-label="Type"><span class="tag npc">NPC</span></td><td data-label="Group / role">Gith chaos-mage</td><td data-label="How we know them">Ramazith's Tower, Wk 59</td><td data-label="Status and notes">Contained in a ritual circle.</td></tr>
@@ -729,7 +806,7 @@ details.history > summary:hover { color: #C9BEEB; }
   var intro = document.querySelector('section.intro');
   var items = [];
   sections.forEach(function (sec) {
-    Array.prototype.forEach.call(sec.querySelectorAll('table.wiki tbody tr, ul.minor li, .card'), function (el) {
+    Array.prototype.forEach.call(sec.querySelectorAll('table.wiki tbody tr, ul.minor li, .card, .pccard'), function (el) {
       items.push({ el: el, sec: sec, text: norm(el.textContent + ' ' + sec.querySelector('h2,h3').textContent) });
     });
   });
