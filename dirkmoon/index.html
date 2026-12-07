@@ -1456,13 +1456,20 @@ td[data-label="Type"] .tag { margin: 0 .25rem .25rem 0; }
     } else { bar.hidden = true; }
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-t]'); if (!t) return;
+    var t = e.target.closest && e.target.closest('[data-t]');
+    if (!t) {
+      /* Any in-page link (title, menu, "go to" links) resets the filter first, then goes where it points */
+      var a = active && e.target.closest && e.target.closest('a[href^="#"]');
+      if (a) apply(null);
+      return;
+    }
     e.preventDefault(); e.stopPropagation();
     var k = t.getAttribute('data-t'), name = t.textContent.replace(/\s*\(.*\)\s*$/, '').trim();
     if (k === active) { apply(null); return; }
     apply(k, name);
   }, true);
   bar.querySelector('button').addEventListener('click', function () { apply(null); });
+  var q = document.getElementById('q'); if (q) q.addEventListener('input', function () { if (active) apply(null); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && active) apply(null); });
 })();
 </script>
