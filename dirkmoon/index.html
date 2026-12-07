@@ -193,7 +193,9 @@ img[src$="/jelit.jpg"],
 img[src$="/knuth.jpg"],
 img[src$="/krovas.jpg"],
 img[src$="/sly-pouncer.jpg"],
-img[src$="/sulurm.jpg"] { clip-path: circle(44% at 50% 50%); }
+img[src$="/sulurm.jpg"],
+img[src$="/tarnuld.jpg"],
+img[src$="/grissica.jpg"] { clip-path: circle(44% at 50% 50%); }
 td.pic .placeholder, .pc-pic .placeholder, #xpop .xp-ph { border-radius: 50%; }
 
 /* Full-art viewer: portraits with data-full get a badge; hover (mouse) previews, tap opens */
@@ -213,6 +215,11 @@ td.pic .full-badge { width: 22px; height: 22px; font-size: 11px; right: -2px; bo
 #fullview figcaption { color: #cfc6e6; font-size: .9rem; text-align: center; }
 #fullview figcaption span { color: #8f84a8; margin-left: .5rem; }
 .full-count { position: absolute; left: 4px; bottom: 4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #0d0b11; color: #cfc6e6; border: 1px solid #4b3f6e; font-size: 11px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+td.pic.pair { width: 112px; min-width: 112px; white-space: nowrap; }
+td.pic.pair img { display: inline-block; vertical-align: middle; }
+td.pic.pair img + img { margin-left: -16px; }
+#xpop .xp-pics { display: flex; flex: none; }
+#xpop .xp-pics .xp-pic + .xp-pic { margin-left: -14px; }
 </style>
 </head>
 <body>
@@ -315,7 +322,7 @@ td.pic .full-badge { width: 22px; height: 22px; font-size: 11px; right: -2px; bo
 <p class="section-lead">The party's closest allies are Kyla and her parents, Zefar, Ilsheba, Lord Avalin, and the now-feuding K'Nuth and Sly Pouncer.</p>
 <div class="wrap"><table class="wiki"><thead><tr><th scope="col">Image</th><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Group / role</th><th scope="col">How we know them</th><th scope="col">Status and notes</th></tr></thead><tbody>
 <tr id="c-kyla-quicksilver"><td class="pic" data-label="Image"><img src="images/kyla.jpg" alt="Kyla Quicksilver" loading="lazy"></td><th scope="row" class="name" data-label="Name">Kyla Quicksilver</th><td data-label="Type"><span class="tag npc">NPC</span></td><td data-label="Group / role">Quicksilver family</td><td data-label="How we know them">Dodge's beloved; rescued from Hexbeard's ship, Wk 38</td><td data-label="Status and notes"><div class="rels"><span class="rel"><b>Partner</b> Dodge, her wife (married Wk 91)</span></div>Married Dodge (Wk 91). Had their baby with fairy magic; Granny Sugarcane swapped it for a changeling. <a class="il ross sblink" href="#sb-kyla">Stat block &rarr;</a></td></tr>
-<tr id="c-tarnuld-and-grissica-quicksilver"><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">TG</span></td><th scope="row" class="name" data-label="Name">Tarnuld and Grissica Quicksilver</th><td data-label="Type"><span class="tag npc">NPC</span></td><td data-label="Group / role">Quicksilver family</td><td data-label="How we know them">Kyla's parents; hired the party to guard the cursed Quicksilver Diamond, Wk 42</td><td data-label="Status and notes">Wanted by the Crusaders Guild for devil worship. Owe Granny Sugarcane a favor (Wk 90). <a class="il ross sblink" href="#sb-quicksilver-noble">Stat block &rarr;</a></td></tr>
+<tr id="c-tarnuld-and-grissica-quicksilver"><td class="pic pair" data-label="Image"><img src="images/tarnuld.jpg" alt="Tarnuld Quicksilver" title="Tarnuld" loading="lazy"><img src="images/grissica.jpg" alt="Grissica Quicksilver" title="Grissica" loading="lazy"></td><th scope="row" class="name" data-label="Name">Tarnuld and Grissica Quicksilver</th><td data-label="Type"><span class="tag npc">NPC</span></td><td data-label="Group / role">Quicksilver family</td><td data-label="How we know them">Kyla's parents; hired the party to guard the cursed Quicksilver Diamond, Wk 42</td><td data-label="Status and notes">Wanted by the Crusaders Guild for devil worship. Owe Granny Sugarcane a favor (Wk 90). <a class="il ross sblink" href="#sb-quicksilver-noble">Stat block &rarr;</a></td></tr>
 <tr id="c-knuth"><td class="pic" data-label="Image"><img src="images/knuth.jpg" alt="K'Nuth" loading="lazy"></td><th scope="row" class="name" data-label="Name">K'Nuth</th><td data-label="Type"><span class="tag npc">NPC ally</span></td><td data-label="Group / role">Novice of Friar Dink, church of Issick of the Jug</td><td data-label="How we know them">Joined the party in the catacombs with Sly Pouncer, Wk 69</td><td data-label="Status and notes">Died and got better (Wk 69). Her singing fills the church's coffers. Now enemies with Sly Pouncer. Wanted for the Granny Sugarcane job. <a class="il ross sblink" href="#sb-knuth">Stat block &rarr;</a></td></tr>
 <tr id="c-sly-pouncer"><td class="pic" data-label="Image"><img src="images/sly-pouncer.jpg" alt="Sly Pouncer" loading="lazy"></td><th scope="row" class="name" data-label="Name">Sly Pouncer</th><td data-label="Type"><span class="tag npc">NPC ally</span></td><td data-label="Group / role">Pulg's racketeering syndicate</td><td data-label="How we know them">Came with K'Nuth, Wk 69</td><td data-label="Status and notes">Runs “protection” rackets for Pulg, who wants K'Nuth's church money. Wanted for the Granny Sugarcane job. <a class="il ross sblink" href="#sb-sly-pouncer">Stat block &rarr;</a></td></tr>
 <tr id="c-friar-dink"><td class="pic" data-label="Image"><span class="placeholder" aria-hidden="true">D</span></td><th scope="row" class="name" data-label="Name">Friar Dink</th><td data-label="Type"><span class="tag npc">NPC</span></td><td data-label="Group / role">Priest of Issick of the Jug</td><td data-label="How we know them">Through K'Nuth (news after Wk 105)</td><td data-label="Status and notes">His church is in ruins; K'Nuth protects him. Possibly the “Dinky” from Wk 74.</td></tr>
@@ -1043,8 +1050,11 @@ td.pic .full-badge { width: 22px; height: 22px; font-size: 11px; right: -2px; bo
   function txt(el) { if (!el) return ''; var c = el.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('.sblink, .tag, .rels, .muted'), function (x) { x.remove(); }); return c.textContent.replace(/\s+/g, ' ').trim(); }
   function cut(t, n) { return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t; }
   function picOf(el) {
-    var img = el.querySelector('td.pic img, .pc-pic img');
-    if (img) return '<img class="xp-pic" alt="" src="' + img.getAttribute('src') + '">';
+    var ims = el.querySelectorAll('td.pic img, .pc-pic img');
+    if (ims.length) {
+      var out = Array.prototype.map.call(ims, function (i) { return '<img class="xp-pic" alt="" src="' + i.getAttribute('src') + '">'; }).join('');
+      return ims.length > 1 ? '<span class="xp-pics">' + out + '</span>' : out;
+    }
     var ph = el.querySelector('.placeholder');
     return ph ? '<span class="xp-ph" aria-hidden="true">' + ph.textContent + '</span>' : '';
   }
