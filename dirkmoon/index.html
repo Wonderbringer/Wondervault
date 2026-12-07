@@ -195,6 +195,16 @@ img[src$="/krovas.jpg"],
 img[src$="/sly-pouncer.jpg"],
 img[src$="/sulurm.jpg"] { clip-path: circle(44% at 50% 50%); }
 td.pic .placeholder, .pc-pic .placeholder, #xpop .xp-ph { border-radius: 50%; }
+
+/* Full-art viewer: portraits with data-full get a badge; hover (mouse) previews, tap opens */
+.has-full { position: relative; display: inline-block; cursor: zoom-in; }
+.full-badge { position: absolute; right: 4px; bottom: 4px; width: 30px; height: 30px; border-radius: 50%; background: #A08CDA; color: #120f18; border: 2px solid #0d0b11; display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; box-shadow: 0 2px 8px rgba(0,0,0,.6); pointer-events: none; }
+td.pic .full-badge { width: 22px; height: 22px; font-size: 11px; right: -2px; bottom: -2px; }
+#fullpeek { position: fixed; z-index: 60; pointer-events: none; max-height: 70vh; max-width: 40vw; border-radius: 10px; border: 1px solid #4b3f6e; box-shadow: 0 16px 50px rgba(0,0,0,.8); background: #0d0b11; }
+#fullview { position: fixed; inset: 0; z-index: 70; background: rgba(5,4,8,.92); display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
+#fullview[hidden], #fullpeek[hidden] { display: none; }
+#fullview img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 16px 50px rgba(0,0,0,.8); }
+#fullview .fv-close { position: absolute; top: 12px; right: 14px; background: none; border: 0; color: #E0E0E0; font-size: 2rem; line-height: 1; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -217,7 +227,7 @@ td.pic .placeholder, .pc-pic .placeholder, #xpop .xp-ph { border-radius: 50%; }
 <h2 id="pcs">Player characters</h2>
 <div class="pcs">
 <article class="pccard" id="c-alton">
-<div class="pc-pic"><img src="images/alton.jpg" alt="Alton (a.k.a. Tempest)" loading="lazy"></div>
+<div class="pc-pic"><img src="images/alton.jpg" alt="Alton (a.k.a. Tempest)" loading="lazy" data-full="images/full/alton.jpg"></div>
 <div class="pc-body">
 <h3 class="pc-name">Alton (a.k.a. Tempest) <span class="tag pc">PC</span></h3>
 <p class="pc-role">Heir to the Tempest Fleet; druid bound by an oceanic oath</p>
@@ -1094,6 +1104,42 @@ td.pic .placeholder, .pc-pic .placeholder, #xpop .xp-ph { border-radius: 50%; }
     if (q && q.value && (t.hidden || t.closest('[hidden]'))) { q.value = ''; q.dispatchEvent(new Event('input')); }
     var d = t.closest('details'); if (d) d.open = true;
     if (q && q.value) { e.preventDefault(); setTimeout(function () { t.scrollIntoView({ behavior: 'smooth' }); history.replaceState(null, '', go.getAttribute('href')); }, 120); }
+  });
+})();
+</script>
+<script>
+/* Full-art viewer for portraits that have data-full */
+(function () {
+  var imgs = document.querySelectorAll('img[data-full]'); if (!imgs.length) return;
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var peek = document.createElement('img'); peek.id = 'fullpeek'; peek.alt = ''; peek.hidden = true; document.body.appendChild(peek);
+  var view = document.createElement('div'); view.id = 'fullview'; view.hidden = true; view.setAttribute('role', 'dialog'); view.setAttribute('aria-modal', 'true');
+  view.innerHTML = '<button class="fv-close" aria-label="Close">&times;</button><img alt="">';
+  document.body.appendChild(view);
+  var vimg = view.querySelector('img');
+  function close() { view.hidden = true; document.body.style.overflow = ''; }
+  view.addEventListener('click', close);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !view.hidden) close(); });
+  function open(src, alt) { peek.hidden = true; vimg.src = src; vimg.alt = alt || ''; view.hidden = false; document.body.style.overflow = 'hidden'; }
+  imgs.forEach(function (img) {
+    var wrap = document.createElement('span'); wrap.className = 'has-full';
+    wrap.setAttribute('role', 'button'); wrap.tabIndex = 0; wrap.title = 'View full illustration';
+    wrap.setAttribute('aria-label', 'View full illustration of ' + (img.alt || 'this character'));
+    img.parentNode.insertBefore(wrap, img); wrap.appendChild(img);
+    var b = document.createElement('span'); b.className = 'full-badge'; b.setAttribute('aria-hidden', 'true'); b.textContent = '\u2922'; wrap.appendChild(b);
+    var src = img.getAttribute('data-full');
+    wrap.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(src, img.alt); });
+    wrap.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(src, img.alt); } });
+    if (fine) {
+      wrap.addEventListener('mouseenter', function () {
+        peek.src = src; peek.hidden = false;
+        var r = wrap.getBoundingClientRect(), left = r.right + 16;
+        peek.style.top = Math.max(12, Math.min(r.top - 40, innerHeight * 0.3 - 12)) + 'px';
+        if (left + innerWidth * 0.4 > innerWidth) left = Math.max(12, r.left - innerWidth * 0.4 - 16);
+        peek.style.left = left + 'px';
+      });
+      wrap.addEventListener('mouseleave', function () { peek.hidden = true; });
+    }
   });
 })();
 </script>
