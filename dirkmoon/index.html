@@ -179,8 +179,21 @@ a.xl.wk { color: inherit; border-bottom-color: #3d3448; }
 #xpop .xp-go { display: inline-block; margin-top: .4rem; font-size: .8rem; }
 a.xl { cursor: help; }
 
-/* Round portraits; the clip trims the token rims */
-td.pic img, .pc-pic img, #xpop .xp-pic { border-radius: 50%; clip-path: circle(44% at 50% 50%); }
+/* Round portraits */
+td.pic img, .pc-pic img, #xpop .xp-pic { border-radius: 50%; }
+/* Only Ross's board tokens get the tighter clip that trims their rims */
+img[src$="/kyla.jpg"],
+img[src$="/winky.jpg"],
+img[src$="/boar-bait.jpg"],
+img[src$="/bravo.jpg"],
+img[src$="/hexbeard.jpg"],
+img[src$="/hrognar.jpg"],
+img[src$="/ilsheba.jpg"],
+img[src$="/jelit.jpg"],
+img[src$="/knuth.jpg"],
+img[src$="/krovas.jpg"],
+img[src$="/sly-pouncer.jpg"],
+img[src$="/sulurm.jpg"] { clip-path: circle(44% at 50% 50%); }
 td.pic .placeholder, .pc-pic .placeholder, #xpop .xp-ph { border-radius: 50%; }
 </style>
 </head>
