@@ -1262,7 +1262,7 @@ th.name a.sblink.sbname { display: block; width: max-content; margin: .35rem 0 0
         clearTimeout(peekT); peekSet = s; peekCaps = c; peekIdx = 0;
         peek.innerHTML = '<img class="fp-main" alt="" src="' + s[0] + '">' +
           (s.length > 1 ? '<div class="fp-strip">' + s.map(function (u, i) { return '<img alt="" data-i="' + i + '"' + (i ? '' : ' class="on"') + ' src="' + u + '">'; }).join('') + '</div>' : '') +
-          '<div class="fp-label">' + (s.length > 1 ? '<b>Gallery: ' + s.length + ' pictures.</b> Click any picture to browse.' : 'Click to view the full illustration.') + '</div>';
+          '<div class="fp-label">' + (s.length > 1 ? '<b>Gallery: ' + s.length + ' pictures.</b> Click to enlarge.' : 'Click to enlarge.') + '</div>';
         peek.hidden = false;
         var r = wrap.getBoundingClientRect(), left = r.right + 16;
         peek.style.top = Math.max(12, Math.min(r.top - 40, innerHeight * 0.3 - 12)) + 'px';
