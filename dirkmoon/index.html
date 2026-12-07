@@ -205,6 +205,14 @@ td.pic .full-badge { width: 22px; height: 22px; font-size: 11px; right: -2px; bo
 #fullview[hidden], #fullpeek[hidden] { display: none; }
 #fullview img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 16px 50px rgba(0,0,0,.8); }
 #fullview .fv-close { position: absolute; top: 12px; right: 14px; background: none; border: 0; color: #E0E0E0; font-size: 2rem; line-height: 1; cursor: pointer; }
+#fullview .fv-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 1px solid #4b3f6e; background: rgba(13,11,17,.8); color: #E0E0E0; font-size: 1.6rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#fullview .fv-prev { left: 10px; } #fullview .fv-next { right: 10px; }
+#fullview .fv-nav[hidden] { display: none; }
+#fullview figure { margin: 0; max-width: 100%; max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: .6rem; }
+#fullview figure img { max-height: calc(100vh - 90px); }
+#fullview figcaption { color: #cfc6e6; font-size: .9rem; text-align: center; }
+#fullview figcaption span { color: #8f84a8; margin-left: .5rem; }
+.full-count { position: absolute; left: 4px; bottom: 4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #0d0b11; color: #cfc6e6; border: 1px solid #4b3f6e; font-size: 11px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -227,7 +235,7 @@ td.pic .full-badge { width: 22px; height: 22px; font-size: 11px; right: -2px; bo
 <h2 id="pcs">Player characters</h2>
 <div class="pcs">
 <article class="pccard" id="c-alton">
-<div class="pc-pic"><img src="images/alton.jpg" alt="Alton (a.k.a. Tempest)" loading="lazy" data-full="images/full/alton.jpg"></div>
+<div class="pc-pic"><img src="images/alton.jpg" alt="Alton (a.k.a. Tempest)" loading="lazy" data-full="images/full/alton.jpg|images/full/alton-tempest-1.jpg|images/full/alton-tempest-2.jpg" data-caps="Alton|Alton and Tempest as two people (Wk 74–78)|Alton and Tempest as two people (Wk 74–78)"></div>
 <div class="pc-body">
 <h3 class="pc-name">Alton (a.k.a. Tempest) <span class="tag pc">PC</span></h3>
 <p class="pc-role">Heir to the Tempest Fleet; druid bound by an oceanic oath</p>
@@ -1108,31 +1116,52 @@ td.pic .full-badge { width: 22px; height: 22px; font-size: 11px; right: -2px; bo
 })();
 </script>
 <script>
-/* Full-art viewer for portraits that have data-full */
+/* Full-art viewer for portraits that have data-full (several images separated by |, captions in data-caps) */
 (function () {
   var imgs = document.querySelectorAll('img[data-full]'); if (!imgs.length) return;
   var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var peek = document.createElement('img'); peek.id = 'fullpeek'; peek.alt = ''; peek.hidden = true; document.body.appendChild(peek);
   var view = document.createElement('div'); view.id = 'fullview'; view.hidden = true; view.setAttribute('role', 'dialog'); view.setAttribute('aria-modal', 'true');
-  view.innerHTML = '<button class="fv-close" aria-label="Close">&times;</button><img alt="">';
+  view.innerHTML = '<button class="fv-close" aria-label="Close">&times;</button><button class="fv-nav fv-prev" aria-label="Previous">&lsaquo;</button><figure><img alt=""><figcaption></figcaption></figure><button class="fv-nav fv-next" aria-label="Next">&rsaquo;</button>';
   document.body.appendChild(view);
-  var vimg = view.querySelector('img');
+  var vimg = view.querySelector('img'), cap = view.querySelector('figcaption'), prev = view.querySelector('.fv-prev'), next = view.querySelector('.fv-next');
+  var set = [], caps = [], idx = 0;
+  function h(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+  function show() {
+    vimg.src = set[idx]; vimg.alt = caps[idx] || '';
+    cap.innerHTML = h(caps[idx] || '') + (set.length > 1 ? '<span>' + (idx + 1) + ' / ' + set.length + '</span>' : '');
+    prev.hidden = next.hidden = set.length < 2;
+  }
+  function go(d) { idx = (idx + d + set.length) % set.length; show(); }
   function close() { view.hidden = true; document.body.style.overflow = ''; }
+  function open(s, c) { peek.hidden = true; set = s; caps = c; idx = 0; show(); view.hidden = false; document.body.style.overflow = 'hidden'; }
+  prev.addEventListener('click', function (e) { e.stopPropagation(); go(-1); });
+  next.addEventListener('click', function (e) { e.stopPropagation(); go(1); });
+  vimg.addEventListener('click', function (e) { if (set.length > 1) { e.stopPropagation(); go(1); } });
   view.addEventListener('click', close);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !view.hidden) close(); });
-  function open(src, alt) { peek.hidden = true; vimg.src = src; vimg.alt = alt || ''; view.hidden = false; document.body.style.overflow = 'hidden'; }
+  document.addEventListener('keydown', function (e) {
+    if (view.hidden) return;
+    if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1);
+  });
+  var tx = null;
+  view.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  view.addEventListener('touchend', function (e) {
+    if (tx === null || set.length < 2) return; var dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (Math.abs(dx) > 40) { go(dx < 0 ? 1 : -1); e.preventDefault(); }
+  });
   imgs.forEach(function (img) {
+    var s = img.getAttribute('data-full').split('|'), c = (img.getAttribute('data-caps') || '').split('|');
     var wrap = document.createElement('span'); wrap.className = 'has-full';
-    wrap.setAttribute('role', 'button'); wrap.tabIndex = 0; wrap.title = 'View full illustration';
+    wrap.setAttribute('role', 'button'); wrap.tabIndex = 0; wrap.title = s.length > 1 ? 'View ' + s.length + ' illustrations' : 'View full illustration';
     wrap.setAttribute('aria-label', 'View full illustration of ' + (img.alt || 'this character'));
     img.parentNode.insertBefore(wrap, img); wrap.appendChild(img);
     var b = document.createElement('span'); b.className = 'full-badge'; b.setAttribute('aria-hidden', 'true'); b.textContent = '\u2922'; wrap.appendChild(b);
-    var src = img.getAttribute('data-full');
-    wrap.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(src, img.alt); });
-    wrap.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(src, img.alt); } });
+    if (s.length > 1) { var n = document.createElement('span'); n.className = 'full-count'; n.setAttribute('aria-hidden', 'true'); n.textContent = s.length; wrap.appendChild(n); }
+    wrap.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(s, c); });
+    wrap.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(s, c); } });
     if (fine) {
       wrap.addEventListener('mouseenter', function () {
-        peek.src = src; peek.hidden = false;
+        peek.src = s[0]; peek.hidden = false;
         var r = wrap.getBoundingClientRect(), left = r.right + 16;
         peek.style.top = Math.max(12, Math.min(r.top - 40, innerHeight * 0.3 - 12)) + 'px';
         if (left + innerWidth * 0.4 > innerWidth) left = Math.max(12, r.left - innerWidth * 0.4 - 16);
