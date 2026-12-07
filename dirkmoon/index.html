@@ -247,6 +247,13 @@ th.name a.sblink.sbname { display: block; width: max-content; margin: .35rem 0 0
 #sitenav .sub .sub-arrow span { display: flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #2a2433; border: 1px solid #4b3f6e; font-size: .95rem; }
 #sitenav .sub .sub-arrow:hover span { background: #A08CDA; color: #120f18; }
 #sitenav .sub.can-l .sub-arrow.l, #sitenav .sub.can-r .sub-arrow.r { display: flex; }
+
+#xpop .xp-sb { font-size: .8rem; }
+#xpop .xp-sb .itype { color: #9a9a9a; margin: 0 0 .3rem; }
+#xpop .xp-sb table.abil { max-width: none; }
+#xpop .xp-sb h5 { font-size: .95rem; margin: .6rem 0 .15rem; }
+#xpop .xp-sb .src { display: none; }
+#xpop.wide { width: min(440px, calc(100vw - 24px)); }
 </style>
 </head>
 <body>
@@ -1143,6 +1150,10 @@ th.name a.sblink.sbname { display: block; width: max-content; margin: .35rem 0 0
       var tb = t.querySelector('.backstory p:not(.muted)'); if (tb) body.push(['Backstory', cut(txt(tb), 240)]);
     } else if (t.classList.contains('arc')) {
       name = txt(t.querySelector('h3')); sub = txt(t.querySelector('.when')); body.push(['', cut(txt(t.querySelector('p:not(.when)')), 320)]);
+    } else if (t.classList.contains('sb')) {
+      var c = t.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('h4, a'), function (x) { if (x.tagName === 'H4') x.remove(); else x.replaceWith(document.createTextNode(x.textContent)); });
+      return '<div class="xp-head"><div><div class="xp-name">' + h(txt(t.querySelector('h4'))) + '</div></div></div><div class="xp-sb sb">' + c.innerHTML + '</div>' +
+        '<div class="xp-foot"><a class="xp-go" href="#' + t.id + '">Go to stat block &rarr;</a></div>';
     } else {
       item = t.id.indexOf('item-') === 0; name = txt(t.querySelector('h4')); sub = txt(t.querySelector('.itype'));
       var ps = t.querySelectorAll('p:not(.itype):not(.sbcore):not(.src)'), acc = '';
@@ -1169,22 +1180,23 @@ th.name a.sblink.sbname { display: block; width: max-content; margin: .35rem 0 0
   }
   function show(a) {
     var t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
-    clearTimeout(hideT); if (cur !== a) shownAt = Date.now(); cur = a; pop.innerHTML = build(t); pop.hidden = false; place(a);
+    clearTimeout(hideT); if (cur !== a) shownAt = Date.now(); cur = a; pop.innerHTML = build(t); pop.classList.toggle('wide', t.classList.contains('sb')); pop.hidden = false; place(a);
   }
   function hide() { pop.hidden = true; cur = null; }
   var hover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   document.addEventListener('mouseover', function (e) {
     if (!hover) return;
-    var a = e.target.closest('a.xl');
+    var a = e.target.closest('a.xl, main a.sblink');
     if (a) { clearTimeout(hideT); clearTimeout(showT); if (a !== cur) showT = setTimeout(function () { show(a); }, 120); return; }
     if (e.target.closest('#xpop')) { clearTimeout(hideT); return; }
     clearTimeout(showT); if (cur) { clearTimeout(hideT); hideT = setTimeout(hide, 250); }
   });
-  document.addEventListener('focusin', function (e) { var a = e.target.closest && e.target.closest('a.xl'); if (a) show(a); });
+  document.addEventListener('focusin', function (e) { if (!hover) return; var a = e.target.closest && e.target.closest('a.xl, main a.sblink'); if (a) show(a); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cur) hide(); });
   window.addEventListener('resize', function () { if (cur) place(cur); });
   document.addEventListener('click', function (e) {
-    var a = e.target.closest('a.xl');
+    var a = e.target.closest('a.xl, main a.sblink');
+    if (a && hover && a.classList.contains('sblink')) a = null;   // with a mouse, stat block links still jump
     if (a) { e.preventDefault(); if (cur === a && !hover && Date.now() - shownAt > 400) hide(); else show(a); return; }
     var gb = e.target.closest('#xpop .xp-gal');
     if (gb) { var w = document.querySelector('#' + gb.getAttribute('data-for') + ' .has-full'); hide(); if (w && w.__open) w.__open(); return; }   // read in place, don't jump
