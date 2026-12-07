@@ -204,11 +204,11 @@ td.pic .placeholder, .pc-pic .placeholder, #xpop .xp-ph { border-radius: 50%; }
 .has-full { position: relative; display: inline-block; cursor: zoom-in; }
 .full-badge { position: absolute; right: 4px; bottom: 4px; width: 30px; height: 30px; border-radius: 50%; background: #A08CDA; color: #120f18; border: 2px solid #0d0b11; display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; box-shadow: 0 2px 8px rgba(0,0,0,.6); pointer-events: none; }
 td.pic .full-badge { width: 22px; height: 22px; font-size: 11px; right: -2px; bottom: -2px; }
-#fullpeek { position: fixed; z-index: 60; pointer-events: none; width: min(40vw, 460px); border-radius: 12px; border: 1px solid #4b3f6e; box-shadow: 0 16px 50px rgba(0,0,0,.8); background: #0d0b11; padding: 8px; }
+#fullpeek { position: fixed; z-index: 60; pointer-events: auto; cursor: zoom-in; width: min(40vw, 460px); border-radius: 12px; border: 1px solid #4b3f6e; box-shadow: 0 16px 50px rgba(0,0,0,.8); background: #0d0b11; padding: 8px; }
 #fullpeek .fp-main { display: block; width: 100%; max-height: 52vh; object-fit: contain; border-radius: 8px; }
 #fullpeek .fp-strip { display: flex; gap: 6px; margin-top: 8px; }
-#fullpeek .fp-strip img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 2px solid transparent; opacity: .75; }
-#fullpeek .fp-strip img:first-child { border-color: #A08CDA; opacity: 1; }
+#fullpeek .fp-strip img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 2px solid transparent; opacity: .7; cursor: pointer; transition: opacity .1s, border-color .1s; }
+#fullpeek .fp-strip img.on, #fullpeek .fp-strip img:hover { border-color: #A08CDA; opacity: 1; }
 #fullpeek .fp-label { margin-top: 6px; font-size: .8rem; color: #cfc6e6; }
 #fullpeek .fp-label b { color: #E8C872; font-weight: 600; }
 .has-full img { transition: box-shadow .15s, transform .15s; }
@@ -1183,7 +1183,7 @@ th.name a.sblink.sbname { display: block; width: max-content; margin: .35rem 0 0
   }
   function go(d) { idx = (idx + d + set.length) % set.length; show(); }
   function close() { view.hidden = true; document.body.style.overflow = ''; }
-  function open(s, c) { peek.hidden = true; set = s; caps = c; idx = 0; show(); view.hidden = false; document.body.style.overflow = 'hidden'; }
+  function open(s, c, i) { peek.hidden = true; set = s; caps = c; idx = i || 0; show(); view.hidden = false; document.body.style.overflow = 'hidden'; }
   prev.addEventListener('click', function (e) { e.stopPropagation(); go(-1); });
   next.addEventListener('click', function (e) { e.stopPropagation(); go(1); });
   vimg.addEventListener('click', function (e) { if (set.length > 1) { e.stopPropagation(); go(1); } });
@@ -1198,10 +1198,23 @@ th.name a.sblink.sbname { display: block; width: max-content; margin: .35rem 0 0
     if (tx === null || set.length < 2) return; var dx = e.changedTouches[0].clientX - tx; tx = null;
     if (Math.abs(dx) > 40) { go(dx < 0 ? 1 : -1); e.preventDefault(); }
   });
+  var peekT = null, peekSet = [], peekCaps = [], peekIdx = 0;
+  function hidePeekSoon() { clearTimeout(peekT); peekT = setTimeout(function () { peek.hidden = true; }, 300); }
+  peek.addEventListener('mouseenter', function () { clearTimeout(peekT); });
+  peek.addEventListener('mouseleave', hidePeekSoon);
+  peek.addEventListener('mouseover', function (e) {   // hovering a thumbnail shows it big
+    var t = e.target.closest('.fp-strip img'); if (!t) return;
+    peekIdx = +t.getAttribute('data-i'); peek.querySelector('.fp-main').src = peekSet[peekIdx];
+    peek.querySelectorAll('.fp-strip img').forEach(function (x) { x.classList.toggle('on', x === t); });
+  });
+  peek.addEventListener('click', function (e) {
+    var t = e.target.closest('.fp-strip img'); if (t) peekIdx = +t.getAttribute('data-i');
+    e.stopPropagation(); open(peekSet, peekCaps, peekIdx);
+  });
   imgs.forEach(function (img) {
     var s = img.getAttribute('data-full').split('|'), c = (img.getAttribute('data-caps') || '').split('|');
     var wrap = document.createElement('span'); wrap.className = 'has-full';
-    wrap.setAttribute('role', 'button'); wrap.tabIndex = 0; wrap.title = s.length > 1 ? 'View ' + s.length + ' illustrations' : 'View full illustration';
+    wrap.setAttribute('role', 'button'); wrap.tabIndex = 0;
     wrap.setAttribute('aria-label', 'View full illustration of ' + (img.alt || 'this character'));
     img.parentNode.insertBefore(wrap, img); wrap.appendChild(img);
     var b = document.createElement('span'); b.className = 'full-badge'; b.setAttribute('aria-hidden', 'true'); b.textContent = '\u2922'; wrap.appendChild(b);
@@ -1211,16 +1224,17 @@ th.name a.sblink.sbname { display: block; width: max-content; margin: .35rem 0 0
     wrap.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(s, c); } });
     if (fine) {
       wrap.addEventListener('mouseenter', function () {
+        clearTimeout(peekT); peekSet = s; peekCaps = c; peekIdx = 0;
         peek.innerHTML = '<img class="fp-main" alt="" src="' + s[0] + '">' +
-          (s.length > 1 ? '<div class="fp-strip">' + s.map(function (u) { return '<img alt="" src="' + u + '">'; }).join('') + '</div>' : '') +
-          '<div class="fp-label">' + (s.length > 1 ? '<b>Gallery: ' + s.length + ' pictures.</b> Click to browse.' : 'Click to view the full illustration.') + '</div>';
+          (s.length > 1 ? '<div class="fp-strip">' + s.map(function (u, i) { return '<img alt="" data-i="' + i + '"' + (i ? '' : ' class="on"') + ' src="' + u + '">'; }).join('') + '</div>' : '') +
+          '<div class="fp-label">' + (s.length > 1 ? '<b>Gallery: ' + s.length + ' pictures.</b> Click any picture to browse.' : 'Click to view the full illustration.') + '</div>';
         peek.hidden = false;
         var r = wrap.getBoundingClientRect(), left = r.right + 16;
         peek.style.top = Math.max(12, Math.min(r.top - 40, innerHeight * 0.3 - 12)) + 'px';
         if (left + innerWidth * 0.4 > innerWidth) left = Math.max(12, r.left - innerWidth * 0.4 - 16);
         peek.style.left = left + 'px';
       });
-      wrap.addEventListener('mouseleave', function () { peek.hidden = true; });
+      wrap.addEventListener('mouseleave', hidePeekSoon);
     }
   });
 })();
