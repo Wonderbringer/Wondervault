@@ -168,6 +168,8 @@ a.xl.wk { color: inherit; border-bottom-color: #3d3448; }
 
 #xpop { position: absolute; z-index: 50; width: min(340px, calc(100vw - 24px)); background: #0d0b11; border: 1px solid #4b3f6e; border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.7); padding: .85rem .95rem; font-size: .86rem; line-height: 1.45; color: #E0E0E0; }
 #xpop[hidden] { display: none; }
+#xpop { max-height: min(78vh, 560px); overflow-y: auto; }
+.pc-pic .has-full { display: block; width: max-content; margin: 0 auto; }
 #xpop .xp-head { display: flex; gap: .75rem; align-items: center; margin-bottom: .45rem; }
 #xpop .xp-pic { flex: none; width: 64px; height: 64px; border-radius: 8px; object-fit: cover; }
 #xpop .xp-ph { flex: none; width: 64px; height: 64px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #151217; border: 1px dashed #3d3448; color: #7d6ea3; font-family: 'EB Garamond', Georgia, serif; font-size: 1.3rem; }
@@ -202,7 +204,18 @@ td.pic .placeholder, .pc-pic .placeholder, #xpop .xp-ph { border-radius: 50%; }
 .has-full { position: relative; display: inline-block; cursor: zoom-in; }
 .full-badge { position: absolute; right: 4px; bottom: 4px; width: 30px; height: 30px; border-radius: 50%; background: #A08CDA; color: #120f18; border: 2px solid #0d0b11; display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; box-shadow: 0 2px 8px rgba(0,0,0,.6); pointer-events: none; }
 td.pic .full-badge { width: 22px; height: 22px; font-size: 11px; right: -2px; bottom: -2px; }
-#fullpeek { position: fixed; z-index: 60; pointer-events: none; max-height: 70vh; max-width: 40vw; border-radius: 10px; border: 1px solid #4b3f6e; box-shadow: 0 16px 50px rgba(0,0,0,.8); background: #0d0b11; }
+#fullpeek { position: fixed; z-index: 60; pointer-events: none; width: min(40vw, 460px); border-radius: 12px; border: 1px solid #4b3f6e; box-shadow: 0 16px 50px rgba(0,0,0,.8); background: #0d0b11; padding: 8px; }
+#fullpeek .fp-main { display: block; width: 100%; max-height: 52vh; object-fit: contain; border-radius: 8px; }
+#fullpeek .fp-strip { display: flex; gap: 6px; margin-top: 8px; }
+#fullpeek .fp-strip img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 2px solid transparent; opacity: .75; }
+#fullpeek .fp-strip img:first-child { border-color: #A08CDA; opacity: 1; }
+#fullpeek .fp-label { margin-top: 6px; font-size: .8rem; color: #cfc6e6; }
+#fullpeek .fp-label b { color: #E8C872; font-weight: 600; }
+.has-full img { transition: box-shadow .15s, transform .15s; }
+.has-full:hover img, .has-full:focus-visible img { box-shadow: 0 0 0 3px #A08CDA, 0 0 18px rgba(160,140,218,.55); transform: scale(1.03); }
+.full-count { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); white-space: nowrap; background: #E8C872; color: #120f18; font-size: .7rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px; border: 2px solid #0d0b11; pointer-events: none; letter-spacing: .02em; }
+td.pic .full-count { font-size: .6rem; padding: 0 .35rem; bottom: -8px; }
+#xpop .xp-gal { font-size: .8rem; color: #E8C872; background: none; border: 0; padding: 0; margin-top: .4rem; cursor: pointer; font: inherit; font-size: .8rem; text-decoration: underline; }
 #fullview { position: fixed; inset: 0; z-index: 70; background: rgba(5,4,8,.92); display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
 #fullview[hidden], #fullpeek[hidden] { display: none; }
 #fullview img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 16px 50px rgba(0,0,0,.8); }
@@ -214,7 +227,6 @@ td.pic .full-badge { width: 22px; height: 22px; font-size: 11px; right: -2px; bo
 #fullview figure img { max-height: calc(100vh - 90px); }
 #fullview figcaption { color: #cfc6e6; font-size: .9rem; text-align: center; }
 #fullview figcaption span { color: #8f84a8; margin-left: .5rem; }
-.full-count { position: absolute; left: 4px; bottom: 4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #0d0b11; color: #cfc6e6; border: 1px solid #4b3f6e; font-size: 11px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 td.pic.pair { width: 112px; min-width: 112px; white-space: nowrap; }
 td.pic.pair img { display: inline-block; vertical-align: middle; }
 td.pic.pair img + img { margin-left: -16px; }
@@ -1105,14 +1117,19 @@ th.name a.sblink.sbname { display: block; width: max-content; margin: .35rem 0 0
     return '<div class="xp-head">' + pic + '<div><div class="xp-name' + (item ? ' item' : '') + '">' + h(name) + '</div>' + (sub ? '<div class="xp-sub">' + h(sub) + '</div>' : '') + '</div></div>' +
       body.filter(function (b) { return b[1]; }).map(function (b) { return '<p>' + (b[0] ? '<b>' + h(b[0]) + '</b>' : '') + h(b[1]) + '</p>'; }).join('') +
       '<div class="xp-foot"><a class="xp-go" href="#' + t.id + '">Go to full entry &rarr;</a>' +
-      Array.prototype.map.call(t.querySelectorAll('a.sblink'), function (l) { return '<a class="xp-go" href="' + l.getAttribute('href') + '">' + h(l.textContent) + '</a>'; }).join('') + '</div>';
+      Array.prototype.map.call(t.querySelectorAll('a.sblink'), function (l) { return '<a class="xp-go" href="' + l.getAttribute('href') + '">' + h(l.textContent) + '</a>'; }).join('') +
+      (function () { var g = t.querySelector('img[data-full]'); if (!g) return ''; var n = g.getAttribute('data-full').split('|').length;
+        return '<button type="button" class="xp-gal" data-for="' + t.id + '">' + (n > 1 ? 'Gallery (' + n + ' pictures)' : 'Full illustration') + '</button>'; })() + '</div>';
   }
   var cur = null, hideT = null, showT = null, shownAt = 0;
   function place(a) {
     var r = a.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
     var x = Math.min(Math.max(8, r.left + window.scrollX), window.scrollX + document.documentElement.clientWidth - pw - 8);
     var y = r.bottom + window.scrollY + 6;
-    if (r.bottom + ph + 12 > window.innerHeight && r.top - ph - 6 > 60) y = r.top + window.scrollY - ph - 6;
+    if (r.bottom + ph + 12 > window.innerHeight) {
+      if (r.top - ph - 6 > 60) y = r.top + window.scrollY - ph - 6;
+      else y = window.scrollY + Math.max(64, window.innerHeight - ph - 8);
+    }
     pop.style.left = x + 'px'; pop.style.top = y + 'px';
   }
   function show(a) {
@@ -1133,7 +1150,9 @@ th.name a.sblink.sbname { display: block; width: max-content; margin: .35rem 0 0
   window.addEventListener('resize', function () { if (cur) place(cur); });
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a.xl');
-    if (a) { e.preventDefault(); if (cur === a && !hover && Date.now() - shownAt > 400) hide(); else show(a); return; }   // read in place, don't jump
+    if (a) { e.preventDefault(); if (cur === a && !hover && Date.now() - shownAt > 400) hide(); else show(a); return; }
+    var gb = e.target.closest('#xpop .xp-gal');
+    if (gb) { var w = document.querySelector('#' + gb.getAttribute('data-for') + ' .has-full'); hide(); if (w && w.__open) w.__open(); return; }   // read in place, don't jump
     if (!e.target.closest('#xpop') && cur) hide();
     var go = e.target.closest('a[href^="#"]'); if (!go) return;
     hide();
@@ -1150,7 +1169,7 @@ th.name a.sblink.sbname { display: block; width: max-content; margin: .35rem 0 0
 (function () {
   var imgs = document.querySelectorAll('img[data-full]'); if (!imgs.length) return;
   var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var peek = document.createElement('img'); peek.id = 'fullpeek'; peek.alt = ''; peek.hidden = true; document.body.appendChild(peek);
+  var peek = document.createElement('div'); peek.id = 'fullpeek'; peek.hidden = true; peek.setAttribute('aria-hidden', 'true'); document.body.appendChild(peek);
   var view = document.createElement('div'); view.id = 'fullview'; view.hidden = true; view.setAttribute('role', 'dialog'); view.setAttribute('aria-modal', 'true');
   view.innerHTML = '<button class="fv-close" aria-label="Close">&times;</button><button class="fv-nav fv-prev" aria-label="Previous">&lsaquo;</button><figure><img alt=""><figcaption></figcaption></figure><button class="fv-nav fv-next" aria-label="Next">&rsaquo;</button>';
   document.body.appendChild(view);
@@ -1186,12 +1205,16 @@ th.name a.sblink.sbname { display: block; width: max-content; margin: .35rem 0 0
     wrap.setAttribute('aria-label', 'View full illustration of ' + (img.alt || 'this character'));
     img.parentNode.insertBefore(wrap, img); wrap.appendChild(img);
     var b = document.createElement('span'); b.className = 'full-badge'; b.setAttribute('aria-hidden', 'true'); b.textContent = '\u2922'; wrap.appendChild(b);
-    if (s.length > 1) { var n = document.createElement('span'); n.className = 'full-count'; n.setAttribute('aria-hidden', 'true'); n.textContent = s.length; wrap.appendChild(n); }
+    if (s.length > 1) { var n = document.createElement('span'); n.className = 'full-count'; n.setAttribute('aria-hidden', 'true'); n.textContent = 'Gallery · ' + s.length; wrap.appendChild(n); }
+    wrap.__open = function () { open(s, c); };
     wrap.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(s, c); });
     wrap.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(s, c); } });
     if (fine) {
       wrap.addEventListener('mouseenter', function () {
-        peek.src = s[0]; peek.hidden = false;
+        peek.innerHTML = '<img class="fp-main" alt="" src="' + s[0] + '">' +
+          (s.length > 1 ? '<div class="fp-strip">' + s.map(function (u) { return '<img alt="" src="' + u + '">'; }).join('') + '</div>' : '') +
+          '<div class="fp-label">' + (s.length > 1 ? '<b>Gallery: ' + s.length + ' pictures.</b> Click to browse.' : 'Click to view the full illustration.') + '</div>';
+        peek.hidden = false;
         var r = wrap.getBoundingClientRect(), left = r.right + 16;
         peek.style.top = Math.max(12, Math.min(r.top - 40, innerHeight * 0.3 - 12)) + 'px';
         if (left + innerWidth * 0.4 > innerWidth) left = Math.max(12, r.left - innerWidth * 0.4 - 16);
