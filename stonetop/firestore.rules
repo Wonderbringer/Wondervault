@@ -21,6 +21,13 @@ service cloud.firestore {
             && (d.secret == false || runs(d.camp))));
     }
 
+    // The front page picture: anyone can see it, only the person who first set it can change it.
+    match /cover/front {
+      allow get: if true;
+      allow create: if signedIn() && mine(request.resource.data) && request.resource.data.img is string;
+      allow update: if signedIn() && mine(resource.data) && mine(request.resource.data) && request.resource.data.img is string;
+      allow delete: if signedIn() && mine(resource.data);
+    }
     match /campaigns/{id} {
       allow read: if visible();
       allow create: if signedIn() && mine(request.resource.data) && request.resource.data.secret is bool;
