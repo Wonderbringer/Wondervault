@@ -1,0 +1,45 @@
+rules_version = '2';
+// Stonetop: open campaigns are visible to everyone signed in; secret ones only to their owner.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function mine(d) { return d.owner == request.auth.uid; }
+    function campaign(id) { return getAfter(/databases/$(database)/documents/campaigns/$(id)).data; }
+    function hasCampaign(id) { return id is string && id != '' && existsAfter(/databases/$(database)/documents/campaigns/$(id)); }
+    function runs(id) { return hasCampaign(id) && campaign(id).owner == request.auth.uid; }
+    function ranBefore(id) {
+      return id is string && id != ''
+        && exists(/databases/$(database)/documents/campaigns/$(id))
+        && get(/databases/$(database)/documents/campaigns/$(id)).data.owner == request.auth.uid;
+    }
+    function visible() { return signedIn() && (resource.data.secret == false || mine(resource.data)); }
+    // An item is exactly as secret as its campaign, and only the owner can add to a secret one.
+    function fits(d) {
+      return d.secret is bool && d.camp is string
+        && (d.camp == '' || (hasCampaign(d.camp)
+            && campaign(d.camp).secret == d.secret
+            && (d.secret == false || runs(d.camp))));
+    }
+
+    match /campaigns/{id} {
+      allow read: if visible();
+      allow create: if signedIn() && mine(request.resource.data) && request.resource.data.secret is bool;
+      allow update: if signedIn() && mine(resource.data) && mine(request.resource.data) && request.resource.data.secret is bool;
+      allow delete: if signedIn() && mine(resource.data);
+    }
+    match /characters/{id} {
+      allow read: if visible();
+      allow create: if signedIn() && mine(request.resource.data) && fits(request.resource.data);
+      allow update: if signedIn() && (mine(resource.data) || ranBefore(resource.data.camp))
+        && request.resource.data.owner == resource.data.owner && fits(request.resource.data);
+      allow delete: if signedIn() && mine(resource.data);
+    }
+    match /wiki/{id} {
+      allow read: if visible();
+      allow create: if signedIn() && mine(request.resource.data) && runs(request.resource.data.camp) && fits(request.resource.data);
+      allow update: if signedIn() && ranBefore(resource.data.camp) && runs(request.resource.data.camp)
+        && request.resource.data.owner == resource.data.owner && fits(request.resource.data);
+      allow delete: if signedIn() && (mine(resource.data) || ranBefore(resource.data.camp));
+    }
+  }
+}
