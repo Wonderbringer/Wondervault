@@ -47,7 +47,9 @@ async function flush(t,id){const k=t+'/'+id;if(busy.has(k)||!db)return;const o=m
  busy.delete(k);if(dirty.has(k))timers[k]=setTimeout(()=>flush(t,id),200)}
 /* a new item joins the shared space when it can; private campaigns stay under the viewer's own path */
 function add(t,o){const p=t==='campaigns'?o.priv:one('campaigns',o.camp)?.priv,L=o.camp&&local.campaigns[o.camp];if(p)o.priv=1;else delete o.priv;delete o.owner;if(fb&&db)o.owner=me;if(db&&canShare&&!L&&(!p||me)){(p?mine:pub)[t][o.id]=o}else local[t][o.id]=o;keep(t,o)}
-async function drop(t,id){const o=one(t,id);if(!o)return;const k=t+'/'+id;clearTimeout(timers[k]);dirty.delete(k);if(inDb(t,id))await ref(t,o).delete();delete local[t][id];delete mine[t][id];delete pub[t][id];put(KEY[t],local[t])}
+/* the private copy keeps the DM wiki in a few bundles; an edited or deleted entry gets its own document on top */
+let packed=new Set();
+async function drop(t,id){const o=one(t,id);if(!o)return;const k=t+'/'+id;clearTimeout(timers[k]);dirty.delete(k);if(inDb(t,id))await(!fb&&packed.has(id)&&t==='wiki'?ref(t,o).set({gone:1}):ref(t,o).delete());delete local[t][id];delete mine[t][id];delete pub[t][id];put(KEY[t],local[t])}
 /* moving between campaigns can change who may see it */
 async function moveTo(t,id,camp){const o=clone(one(t,id)),was=!!o.priv,to=one('campaigns',camp),now=to?!!to.priv:was;o.camp=camp;
  if(fb&&db){if(!inDb(t,id)){if(to&&inDb('campaigns',camp)){delete local[t][id];put(KEY[t],local[t]);add(t,o)}else keep(t,o);return}
@@ -354,6 +356,6 @@ function merge(box,t,rows,priv){const n={};for(const[id,x]of rows){const k=t+'/'
 if(fb)cloud.start({user:u=>{who=u;wait=false;me=u?.id||'';db=u?true:null;canShare=!!u;if(!u){pub=mk(()=>({}));mine=mk(()=>({}))}else if(location.hash==='#account'&&!onlyHere())go('home');if(!typing()||location.hash==='#account')render()},rows:(k,t,L)=>merge(k==='open'?pub:mine,t,L,k==='secret'),error:()=>toast('Lost the connection. Reload the page to reconnect.')}).catch(()=>{wait=false;toast('Sign-in could not load. You can still make a character here.');render()});
 else (async()=>{const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):null;const[d,u]=await Promise.all([use('db'),use('user')]);if(!d)return;const w=u?await u.can('data.write').catch(()=>null):null;canShare=w!==false;me=(u&&await u.id().catch(()=>''))||'';db=d;const err=()=>toast('Lost the shared space. Reload the page to reconnect.');
  for(const t of TY)db.collection(t).onSnapshot(s=>merge(pub,t,s.docs.map(x=>[x.id,x.data()])),err);
- if(me)db.collection('data/users/'+me).onSnapshot(s=>{for(const t of TY)merge(mine,t,s.docs.filter(x=>x.id.startsWith(t+'-')).map(x=>[x.id.slice(t.length+1),x.data()]),1)},err);
+ if(me)db.collection('data/users/'+me).onSnapshot(s=>{const packs=s.docs.filter(x=>x.id.startsWith('pack-')).flatMap(x=>x.data().wiki||[]);packed=new Set(packs.map(w=>w.id));for(const t of TY)merge(mine,t,[...new Map([...(t==='wiki'?packs.map(w=>[w.id,w]):[]),...s.docs.filter(x=>x.id.startsWith(t+'-')).map(x=>[x.id.slice(t.length+1),x.data()])])],1)},err);
  assets=canShare?await use('assets'):null;if(!typing())render()})();
 }
