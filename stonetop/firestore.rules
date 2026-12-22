@@ -13,11 +13,11 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/campaigns/$(id)).data.owner == request.auth.uid;
     }
     function visible() { return signedIn() && (resource.data.secret == false || mine(resource.data)); }
-    // An item is exactly as secret as its campaign, and only the owner can add to a secret one.
+    // Things in a secret campaign are always secret. In an open one, whoever runs it can hide things too.
     function fits(d) {
       return d.secret is bool && d.camp is string
         && (d.camp == '' || (hasCampaign(d.camp)
-            && campaign(d.camp).secret == d.secret
+            && (campaign(d.camp).secret == d.secret || d.secret == true)
             && (d.secret == false || runs(d.camp))));
     }
 
