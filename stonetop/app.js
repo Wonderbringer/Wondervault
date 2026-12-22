@@ -115,7 +115,7 @@ function blocks(bs,key,ask){let o='',ul=0;(bs||[]).forEach((b,i)=>{if(ul&&b.k!==
  else if(b.k==='h')o+=`<p class="cap thin">${rt(b.t)}</p>`;
  else{o+=`<p>${rt(b.t)}</p>`;if(ask&&key&&/\?$/.test(b.t)&&!/choose|pick/i.test(b.t)&&bs[i+1]?.k!=='c'&&bs[i+1]?.k!=='r')o+=field(k,b.t,1)}});return o+(ul?'</ul>':'')}
 const req=m=>m.req?`<p>(Requires ${esc(m.req)})</p>`:'';
-const tick=(type,name,on,act,n,html,off)=>`<label class="tick ${off?'off':''}"><input type="${type}" name="${name}" ${on?'checked':''} ${off?'disabled':''} data-a="${act}" data-n="${esc(n)}"><span>${html}</span></label>`;
+const tick=(type,name,on,act,n,html,off)=>`<label class="tick ${off?'off':''}"><input type="checkbox" class="${type==='radio'?'one':''}" name="${name}" ${on?'checked':''} ${off?'disabled':''} data-a="${act}" data-n="${esc(n)}"><span>${html}</span></label>`;
 const mvBody=m=>`<span class="cap">${esc(m.n)}</span>${req(m)}${blocks(m.b,'')}`;
 const mv=(p,n)=>mvBody(p.moves.find(x=>x.n===n));
 const card=c=>`<button class="card" data-a="hash" data-n="c-${c.id}">${face(c)}<div><h3>${esc(c.name)}</h3><p>${esc(P(c).name)}, level ${c.level}${c.player?'. '+esc(c.player):''}</p><div class="bar"><i style="width:${Math.max(0,Math.min(100,c.hp/c.max*100))}%"></i></div><p>HP ${c.hp}/${c.max}, armor ${c.armor}, XP ${c.xp}/${6+2*c.level}</p>${DEB.some(d=>c.deb[d[0]])?`<p class="warn">${DEB.filter(d=>c.deb[d[0]]).map(d=>d[1]).join(', ')}</p>`:''}${db&&!inDb('characters',c.id)?'<p class="note">On this device only</p>':''}</div></button>`;
@@ -275,12 +275,13 @@ start:n=>{const[k,c]=n.split('|');if(!draft||draft.book!==k)draft=blank(k,c);els
 step:n=>{D(d=>d.step=clamp(+n,0,8));const t=$('.head');if(t.getBoundingClientRect().top<-40)scrollTo(0,0)},dcamp:n=>D(d=>d.camp=n),
 mark:n=>{if(location.hash==='#new')D(d=>d.marks[n]=d.marks[n]?0:1);else C(c=>{c.marks??={};c.marks[n]=c.marks[n]?0:1})},
 discard:()=>{if(confirmDel==='draft'){draft=null;put(DR,null);go('home')}else{confirmDel='draft';render()}},
-bg:n=>D(d=>{d.bg=n;d.bgone='';dropBad(d)}),inst:n=>D(d=>d.instinct=n),origin:n=>D(d=>d.origin=n),
+/* tapping a choice again takes it back */
+bg:n=>D(d=>{d.bg=d.bg===n?'':n;d.bgone='';dropBad(d)}),inst:n=>D(d=>d.instinct=d.instinct===n?'':n),origin:n=>D(d=>d.origin=d.origin===n?'':n),
 name:n=>D(d=>d.name=d.origin==='The Wild'&&d.name&&d.name.split(' ').length<3?d.name+' '+n:n),
 look:n=>D(d=>{const[i,x]=n.split('|');d.look[i]=d.look[i]===x?'':x}),
 arr:n=>D(d=>{const[i,v]=n.split(',').map(Number);if(d.arr[i]===v)return;const j=d.arr.indexOf(v);[d.arr[i],d.arr[j]]=[d.arr[j],d.arr[i]];d.touched=1;dropBad(d)}),
-one:n=>D(d=>{const[i,x]=n.split('|');d.one[i]=x;dropBad(d)}),bgone:n=>D(d=>{d.bgone=n;dropBad(d)}),
-pick:n=>D(d=>{tog(d.picks,n);dropBad(d)}),poss:n=>D(d=>tog(d.poss,n)),inv:n=>D(d=>tog(d.inv,n)),sym:n=>D(d=>d.symbol=n),
+one:n=>D(d=>{const[i,x]=n.split('|');d.one[i]=d.one[i]===x?'':x;dropBad(d)}),bgone:n=>D(d=>{d.bgone=d.bgone===n?'':n;dropBad(d)}),
+pick:n=>D(d=>{tog(d.picks,n);dropBad(d)}),poss:n=>D(d=>tog(d.poss,n)),inv:n=>D(d=>tog(d.inv,n)),sym:n=>D(d=>d.symbol=d.symbol===n?'':n),
 fill:()=>{D(d=>{fill(d);d.step=8});scrollTo(0,0)},
 finish:()=>{const c=finish(draft);if(!one('campaigns',c.camp))c.camp='';draft=null;put(DR,null);add('characters',c);go('c-'+c.id);toast(c.name+' is ready to play.')},
 adj:()=>{adj=!adj;confirmDel='';render()},
