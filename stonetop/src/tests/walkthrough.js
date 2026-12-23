@@ -4,7 +4,7 @@ const http=require('http'),fs=require('fs');const sv=http.createServer((q,r)=>{c
 const p=await b.newPage({viewport:{width:1200,height:900}});p.setDefaultTimeout(6000);p.on('pageerror',e=>{errs.push(e.message);console.log('ERR',e.message,(e.stack||'').split('\n')[1])});
 const css='';
 await p.route('**/fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/css',body:css}));
-const U='http://localhost:8125/',S=(n,o={})=>p.screenshot({path:n+'.png',...o});
+const U='http://localhost:8125/',S=(n,o={})=>p.screenshot({path:A+'/shots/'+n+'.png',...o});
 await p.goto(U);await p.evaluate(()=>document.fonts.ready);await S('a1');
 await p.click('[data-a=cnew]');await p.fill('#cf-name','New York table');await p.fill('#cf-gm','David');await p.click('[data-a=csave]');await p.waitForSelector('text=Nobody here yet');const k=new URL(p.url()).hash.slice(3);
 await p.click('[data-a=cedit]');await p.click('[data-a=cx]');
