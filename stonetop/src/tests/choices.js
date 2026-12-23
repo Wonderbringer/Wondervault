@@ -1,0 +1,5 @@
+const A=process.env.APP;if(!A){console.log('Run tests/run.sh');process.exit(1)}
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});p.setDefaultTimeout(4000);const e=[];p.on('pageerror',x=>e.push(x.message));let bad=0,n=0;
+for(const bk of ['blessed','judge','lightbearer','fox','wouldbe_hero','marshal','ranger','seeker','heavy']){await p.goto('file://'+A+'/index.html#build');await p.click(`[data-n="${bk}|"]`);if(bk==='blessed')await p.screenshot({path:A+'/shots/tog.png'});
+for(let i=0;i<9;i++){await p.click(`.steps [data-a=step][data-n="${i}"]`);const names=await p.$$eval('#app input.one',x=>[...new Set(x.map(y=>y.name))].filter(y=>y!=='camp'));for(const m of names){const q=`input.one[name="${m}"]`;await p.locator(q).nth(0).click();await p.locator(q).nth(1).click();const a=await p.$$eval(q,x=>x.filter(y=>y.checked).length);await p.locator(q).nth(1).click();const z=await p.$$eval(q,x=>x.filter(y=>y.checked).length);n++;if(a!==1||z!==0){bad++;console.log(bk,m,a,z)}}}}
+console.log('groups',n,'bad',bad,e);await b.close()})().catch(e=>{console.log(e.message);process.exit(1)})

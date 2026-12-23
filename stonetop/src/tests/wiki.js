@@ -1,0 +1,11 @@
+const A=process.env.APP;if(!A){console.log('Run tests/run.sh');process.exit(1)}
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1100,height:900}});p.setDefaultTimeout(5000);const e=[];p.on('pageerror',x=>e.push(x.message));const T=(n,v)=>console.log(v?'ok':'FAIL',n);
+await p.goto('file://'+A+'/index.html');await p.click('[data-a=cnew]');await p.fill('#cf-name','T');await p.click('[data-a=csave]');const k=new URL(p.url()).hash.slice(3);await p.goto(p.url().replace('#k-','#w-'));
+const E=n=>p.locator('.ent',{has:p.locator('h3',{hasText:new RegExp('^'+n+'$')})});
+const go=async(n,mode,note)=>{await E(n).locator('[data-a=wedit]').click();await p.selectOption('#w-mode',mode);await p.fill('#w-note',note);await p.screenshot({path:A+'/shots/w0.png'});await p.click('[data-a=wsave]')};
+T('shared entries',await p.locator('.ent').count()===40);T('nothing saved',await p.evaluate(()=>(localStorage['stonetop-wiki-v1']||'{}')==='{}'));
+await go('Crinwin','add','They bury their dead.');await go('The Maw','swap','It is gone.');await go('The Red Grove','hide','');
+T('add',/penchant for mimicry[\s\S]*bury their dead/.test(await E('Crinwin').innerText()));T('swap',!/underbrush/.test(await E('The Maw').innerText()));T('hide seen by gm',await E('The Red Grove').count()===1);T('3 saved',await p.evaluate(()=>Object.keys(JSON.parse(localStorage['stonetop-wiki-v1'])).length)===3);
+await p.screenshot({path:A+'/shots/w1.png'});await p.click('[data-a=asp]');const t=await p.textContent('#app');T('player no labels',!/From the books|Your version|Hidden from|Made (by|for)/.test(t)&&!await p.locator('.orig,[data-a=wedit],[data-a=wnew]').count());T('player hide',await E('The Red Grove').count()===0);await p.locator('#wk-foe').scrollIntoViewIfNeeded();await p.screenshot({path:A+'/shots/w2.png'});
+await p.click('[data-a=asp]');await E('The Maw').locator('[data-a=wedit]').click();await p.click('[data-a=wdel]');await p.click('[data-a=wdel]');T('restore',/underbrush/.test(await E('The Maw').innerText()));await p.fill('#wq','mimicry');T('search',await p.locator('.ent').count()===1);
+await p.reload();T('persist',/bury their dead/.test(await E('Crinwin').innerText()));console.log(e);await b.close()})().catch(e=>{console.log(e.message);process.exit(1)})
