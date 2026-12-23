@@ -24,6 +24,8 @@ textarea{min-height:92px;resize:vertical;border:1.5px solid var(--ink)}label{dis
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
 .card{background:#fff;color:var(--ink);border:13px solid transparent;border-image:@BOX@ 13 fill/13px;border-radius:0;padding:2px;display:grid;grid-template-columns:68px minmax(0,1fr);gap:12px;text-align:left;align-items:start;width:100%;font-weight:400}
 .card h3{font-size:24px}.card p{margin:0}.card.solo{grid-template-columns:minmax(0,1fr)}
+/* a portrait runs down to the card's bottom border, which crops it; multiply keeps the rough border on top */
+.card>img.em:not(.ic){align-self:end;margin-bottom:-13px;mix-blend-mode:multiply}
 .em{width:68px;height:68px;display:block;object-fit:cover;flex:none}
 .band{padding:24px 0}
 .bar{height:9px;border:1.5px solid var(--ink);margin:5px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
