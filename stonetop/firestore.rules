@@ -2,7 +2,9 @@ rules_version = '2';
 // Stonetop: open campaigns are visible to everyone signed in; secret ones only to their owner.
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
+    // Claude's picture login. It may only leave pictures in the drop box below; everything else treats it as signed out.
+    function helper() { return request.auth != null && request.auth.token.get('email', '') == 'pictures@wonderstoneworkshop.com'; }
+    function signedIn() { return request.auth != null && !helper(); }
     function mine(d) { return d.owner == request.auth.uid; }
     function campaign(id) { return getAfter(/databases/$(database)/documents/campaigns/$(id)).data; }
     function hasCampaign(id) { return id is string && id != '' && existsAfter(/databases/$(database)/documents/campaigns/$(id)); }
@@ -27,6 +29,22 @@ service cloud.firestore {
       allow create: if signedIn() && mine(request.resource.data) && request.resource.data.img is string;
       allow update: if signedIn() && mine(resource.data) && mine(request.resource.data) && request.resource.data.img is string;
       allow delete: if signedIn() && mine(resource.data);
+    }
+    // The picture drop box: Claude leaves portraits here, and whoever looks after the site puts them into the wiki.
+    match /pictures/{id} {
+      function keeper() {
+        return signedIn() && exists(/databases/$(database)/documents/cover/front)
+          && get(/databases/$(database)/documents/cover/front).data.owner == request.auth.uid;
+      }
+      function picture(d) {
+        return d.keys().hasOnly(['name', 'camp', 'img', 'full', 'at'])
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 120
+          && d.camp is string && d.camp.size() <= 120 && d.at is number
+          && d.img is string && d.img[0:23] == 'data:image/jpeg;base64,'
+          && d.full is string && d.full[0:23] == 'data:image/jpeg;base64,';
+      }
+      allow read, delete: if helper() || keeper();
+      allow create, update: if helper() && picture(request.resource.data);
     }
     match /campaigns/{id} {
       allow read: if visible();
