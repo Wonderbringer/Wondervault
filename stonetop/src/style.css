@@ -28,7 +28,7 @@ textarea{min-height:92px;resize:vertical;border:1.5px solid var(--ink)}label{dis
 .band{padding:24px 0}
 .bar{height:9px;border:1.5px solid var(--ink);margin:5px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
 /* playbook head */
-.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding-bottom:10px}.head .em{width:96px;height:96px}.head h1{font-size:clamp(36px,5.6vw,58px)}.head p{font-style:italic;margin:4px 0 0;max-width:44em}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding-bottom:10px}.head .em{width:96px;height:96px}.head>img.em:not(.ic){align-self:end;margin-bottom:-10px}.head h1{font-size:clamp(36px,5.6vw,58px)}.head p{font-style:italic;margin:4px 0 0;max-width:44em}
 .steps{display:flex;gap:4px;overflow-x:auto;padding:4px 2px 10px}.steps button{flex:none;font-weight:400;padding:2px 11px 4px}.steps button.done::after{content:" \2713"}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}.cols.wide{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
 .nav{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:18px}
