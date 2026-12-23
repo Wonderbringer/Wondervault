@@ -1,4 +1,5 @@
-import random,urllib.parse as u
+import os,random,urllib.parse as u
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
 random.seed(7)
 def blob(x,y,r):
     n=random.randint(5,8);p=[]
