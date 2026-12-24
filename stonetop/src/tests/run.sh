@@ -8,4 +8,5 @@ python3 fixtures.py "$APP/fx"
 for t in accounts walkthrough wiki choices dice align slide home people story intro; do echo "== $t"; node $t.js 2>&1 | grep -v '^ok' ; done
 # members-only campaigns and accounts, against the real rules: set JAR and FB first, as real.js says
 echo "== members"; node members.js 2>&1 | grep -v '^ok'
+echo "== arcana"; node arcana.js 2>&1 | grep -v '^ok'
 echo "Screenshots: $APP/shots"
