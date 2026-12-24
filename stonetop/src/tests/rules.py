@@ -69,6 +69,7 @@ try:
     x=raw('wiki/wb');ok('remove',tool('remove','Rowan','--go')[0]==0 and raw('wiki/wb') is None);ok('put back',tool('undo','gone-wb','--go')[0]==0 and raw('wiki/wb')['json']==x['json'] and raw('wiki/wb')['secret'])
     ok('remove twice',tool('set','Rowan','q=Hm','--go')[0]==0 and tool('remove','Rowan','--go')[0]==0 and tool('undo','gone-wb','--go')[0]==0 and json.loads(raw('wiki/wb')['json'])['q']=='Hm')
     ok('friend sees Corin',can(FRI,'wiki/wc'));ok('hide',tool('hide','Corin','--go')[0]==0 and raw('wiki/wc')['secret'] and not can(FRI,'wiki/wc') and can(KEEP,'wiki/wc'))
+    ok('list keeps hidden names back','Corin' not in tool('list')[1] and 'Corin' in tool('list','--spoilers')[1])
     ok('add',tool('add','person','Zed','role=New','--camp','New name','--go')[0]==0 and tool('add','place','Mill','--camp','Open table','--go')[0]==0);z=[x for x in edit.Site().wiki.values() if edit.title(x) in('Zed','Mill')];ok('added right',sorted((edit.title(x),x['raw']['secret'],x['raw']['owner']) for x in z)==[('Mill',False,'keeper'),('Zed',True,'keeper')])
     from PIL import Image
     f=tempfile.mktemp('.png');Image.new('RGB',(300,600),'gray').save(f);ok('picture',tool('picture','Zed',f,'--go')[0]==0 and all(json.loads(raw('wiki/'+z['id'])['json'])[k].startswith('data:image/jpeg') for z in z if edit.title(z)=='Zed' for k in('img','full')))
