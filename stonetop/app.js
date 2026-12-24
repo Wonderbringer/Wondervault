@@ -112,7 +112,8 @@ function tray(pop){const on=!!cid()&&!!cur(),T=$('#tray');T.hidden=!on;document.
 const poolName=()=>[4,6,8,10,12,20].map(n=>[pool.filter(x=>x===n).length,n]).filter(x=>x[0]).map(x=>x[0]+'d'+x[1]).join(' + ')+(mod?' '+sg(mod):'');
 
 /* ---------- views ---------- */
-const foot=`<footer class="wrap">Playbook text from <i>Stonetop</i> by Jeremy Strandberg (Lampblack &amp; Brimstone), <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, laid out here as an interactive sheet and shared under the same licence. Unofficial. ${ART?'Art by Lucie Arnoux, for use at our own table.':'Drawings are original to this page.'}</footer>`;
+const WEB=typeof FIREBASE!=='undefined'&&!!FIREBASE;
+const foot=`<footer class="wrap">Playbook text from <i>Stonetop</i> by Jeremy Strandberg (Lampblack &amp; Brimstone), <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, laid out here as an interactive sheet and shared under the same licence. Unofficial. ${WEB||ART?`Art on the home ${WEB?'and sign-in pages':'page'} and the playbook icons are \u00a9 Lucie Arnoux, from the <i>Stonetop</i> books, and aren\u2019t covered by that licence. Pictures on the wiki are AI generations.`:'Drawings are original to this page.'}</footer>`;
 const sec=(h,body,small='',id='')=>`<section class="sec rule"${id?` id="${id}"`:''}><h2>${h}${small?` <small>${small}</small>`:''}</h2>${body}</section>`;
 const holder=()=>location.hash==='#new'?draft:cur();
 const mark=(k,html,cls='')=>`<label class="tick ${cls}"><input type="checkbox" data-a="mark" data-n="${esc(k)}" ${holder()?.marks?.[k]?'checked':''}><span>${html}</span></label>`;
@@ -179,7 +180,7 @@ const keeper=()=>front?front.owner===me:!artDoc()||artDoc().owner===me;
 /* the Stone drawing faces the title box, so it is shown mirrored unless told otherwise */
 const flipped=a=>a.flip??(a.art===2?1:0);
 /* at: which part of a wide picture stays when a narrow screen crops its sides, from 0 (its left edge) to 100 (its right) */
-const focus=a=>Number.isFinite(a?.at)?`object-position:${a.at}% 70%`:'';
+const focus=a=>Number.isFinite(a?.at)?`--at:${a.at}%`:'';
 const coverPic=()=>{const a=artDoc();if(a){const i=a.maps[0].img;if(get(PICKEY,'')!==i)put(PICKEY,i);return i}return src(get(PICKEY,''))};
 /* the picture drop box: Claude leaves portraits there, and the keeper sees each beside the current one before it goes in */
 let waiting=[],watching='',flips=new Set(),tossing='';
