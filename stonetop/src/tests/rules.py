@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Runs firestore.rules in Google's own Firestore emulator, and the tools against it. Never touches the real project.
+  python3 rules.py cloud-firestore-emulator.jar      needs Java and Pillow
+The jar: https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar"""
+import base64,http.server,json,os,subprocess,sys,tempfile,threading,time,urllib.error,urllib.request
+H=os.path.dirname(os.path.abspath(__file__));T=os.path.join(H,'..','tools');sys.path.insert(0,T)
+PORT,AP=8127,8128;os.environ.update(STONETOP_STORE_URL=f'http://127.0.0.1:{PORT}',STONETOP_AUTH_URL=f'http://127.0.0.1:{AP}',STONETOP_PICTURES_PASSWORD='practice')
+import drop,edit
+bad=[]
+def ok(n,v):
+    print('ok  ' if v else 'FAIL',n)
+    if not v:bad.append(n)
+b64=lambda o:base64.urlsafe_b64encode(json.dumps(o).encode()).decode().rstrip('=')
+def token(uid,email):
+    n=int(time.time());return b64(dict(alg='none',typ='JWT'))+'.'+b64(dict(sub=uid,user_id=uid,email=email,iss='https://securetoken.google.com/'+drop.conf('projectId'),aud=drop.conf('projectId'),iat=n,exp=n+3600,auth_time=n,firebase=dict(sign_in_provider='password',identities={})))+'.'
+HELP,KEEP,FRI=token('helper',drop.EMAIL),token('keeper','k@x.com'),token('friend','f@x.com')
+class Auth(http.server.BaseHTTPRequestHandler):
+    def do_POST(s):b=json.dumps(dict(idToken=HELP)).encode();s.send_response(200);s.end_headers();s.wfile.write(b)
+    def log_message(*a):pass
+threading.Thread(target=http.server.HTTPServer(('127.0.0.1',AP),Auth).serve_forever,daemon=True).start()
+def req(m,path,body=None,tok='owner'):
+    r=urllib.request.Request(f'http://127.0.0.1:{PORT}{path}',method=m,data=body and json.dumps(body).encode(),headers={'Content-Type':'application/json','Authorization':'Bearer '+tok} if tok else {})
+    try:
+        with urllib.request.urlopen(r) as x:return x.status,json.loads(x.read() or b'{}')
+    except urllib.error.HTTPError as e:return e.code,e.read().decode()
+D='/v1/'+drop.ROOT;w=edit.Site.put
+def commit(tok,*W):return req('POST',D+':commit',dict(writes=list(W)),tok)[0]==200
+def can(tok,p):return req('GET',f'{D}/{p}',None,tok)[0]==200
+def raw(p):
+    c,x=req('GET',f'{D}/{p}');return edit.fields(x) if c==200 else None
+def doc(o,owner='keeper',camp='',secret=False):return dict(owner=owner,secret=secret,camp=camp,json=json.dumps(o))
+def tool(*a):
+    r=subprocess.run([sys.executable,os.path.join(T,'edit.py'),*a],capture_output=True,text=True);return r.returncode,r.stdout+r.stderr
+E=subprocess.Popen(['java','-jar',sys.argv[1],'--host','127.0.0.1','--port',str(PORT)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+try:
+    for _ in range(60):
+        try:urllib.request.urlopen(f'http://127.0.0.1:{PORT}/').read();break
+        except urllib.error.URLError:time.sleep(.5)
+    c,x=req('PUT',f"/emulator/v1/projects/{drop.conf('projectId')}:securityRules",dict(rules=dict(files=[dict(name='r',content=open(os.path.join(H,'..','..','firestore.rules')).read())])));ok('rules are accepted '+str(x),c==200)
+    P=lambda i,n,camp,**k:dict(dict(id=i,kind='person',n=n,camp=camp,say='',role='',note='',q='',tags='',group=''),**k)
+    seed={'cover/front':dict(owner='keeper',img='data:x'),'campaigns/open1':doc(dict(id='open1',name='Open table')),'campaigns/sec1':doc(dict(id='sec1',name='Secret table'),secret=True),
+     'campaigns/fr1':doc(dict(id='fr1',name='Friend table'),'friend'),'campaigns/frs':doc(dict(id='frs',name='Friend secret'),'friend','',True),
+     'wiki/wa':doc(P('wa','Mabel','sec1',role='A cat',note='Mabel sleeps. Mabelline does not.'),camp='sec1',secret=True),'wiki/wb':doc(P('wb','Rowan','sec1',note='Feeds Mabel.'),camp='sec1',secret=True),
+     'wiki/wc':doc(P('wc','Corin','open1'),camp='open1'),'wiki/wf':doc(P('wf','Theirs','fr1'),'friend','fr1'),'characters/c1':doc(dict(id='c1',name='Hero')),'characters/c2':doc(dict(id='c2',name='Hidden hero'),secret=True,camp='sec1')}
+    ok('seeded',commit('owner',*[w(None,*k.split('/'),v) for k,v in seed.items()]))
+    # what Claude's login can open
+    for p,v in {'wiki/wa':1,'wiki/wc':1,'campaigns/sec1':1,'cover/front':1,'campaigns/fr1':0,'campaigns/frs':0,'wiki/wf':0,'characters/c1':0,'characters/c2':0}.items():ok(f'helper {"reads" if v else "can not read"} {p}',can(HELP,p)==bool(v))
+    q=lambda t,f,v:req('POST',D+':runQuery',dict(structuredQuery={'from':[dict(collectionId=t)],'where':dict(fieldFilter=dict(field=dict(fieldPath=f),op='EQUAL',value=edit.pack(v)))}),HELP)[0]==200
+    ok('helper lists only the keeper\'s',q('wiki','owner','keeper') and not q('wiki','owner','friend') and not q('wiki','secret',False) and not q('characters','owner','keeper'))
+    # changes need an honest copy
+    A=raw('wiki/wa');u=lambda was,i='wa',t='wiki':dict(t=t,id=i,was=was,at=1,why='x');N={**A,'json':'{"new":1}','edit':'e1'}
+    ok('no change without a copy',not commit(HELP,w(None,'wiki','wa',N)));ok('no change with a false copy',not commit(HELP,w(None,'undo','e1',u({**A,'json':'{}'})),w(None,'wiki','wa',N)))
+    ok('no change with a copy of something else',not commit(HELP,w(None,'undo','e1',u(raw('wiki/wb'),'wb')),w(None,'wiki','wa',N)))
+    for n,x in dict(owner=dict(owner='helper'),camp=dict(camp='open1'),reveal=dict(secret=False),extra=dict(z='1')).items():ok('can not change '+n,not commit(HELP,w(None,'undo','e1',u(A)),w(None,'wiki','wa',{**N,**x})))
+    S=raw('campaigns/sec1');ok('can not reveal a campaign',not commit(HELP,w(None,'undo','e1',u(S,'sec1','campaigns')),w(None,'campaigns','sec1',{**S,'secret':False,'edit':'e1'})))
+    O=raw('campaigns/open1');ok('can not hide a campaign',not commit(HELP,w(None,'undo','e1',u(O,'open1','campaigns')),w(None,'campaigns','open1',{**O,'secret':True,'edit':'e1'})))
+    F=raw('wiki/wf');ok('friend\'s entry is safe',not commit(HELP,w(None,'undo','e1',u(F,'wf')),w(None,'wiki','wf',{**F,'json':'{}','edit':'e1'})))
+    ok('no plain delete',not commit(HELP,dict(delete=drop.ROOT+'/wiki/wa')) and not commit(HELP,dict(delete=drop.ROOT+'/campaigns/open1')));ok('no new campaign',not commit(HELP,w(None,'campaigns','n1',doc(dict(id='n1'),'keeper'))))
+    ok('no characters',not commit(HELP,w(None,'characters','n1',doc(dict(id='n1'),'keeper'))) and not commit(HELP,w(None,'characters','c1',raw('characters/c1'))));ok('no cover',not commit(HELP,w(None,'cover','front',dict(owner='keeper',img='y'))))
+    ok('no open entry in a secret campaign',not commit(HELP,w(None,'wiki','n1',doc(P('n1','X','sec1'),camp='sec1'))));ok('no entry for a friend',not commit(HELP,w(None,'wiki','n1',doc(P('n1','X','fr1'),'friend','fr1'))) and not commit(HELP,w(None,'wiki','n1',doc(P('n1','X','fr1'),camp='fr1'))))
+    # the tool
+    before=raw('wiki/wa');c,t=tool('set','mabel','role=A grey cat');ok('practice run saves nothing',c==0 and 'A cat' in t and 'Nothing was saved' in t and raw('wiki/wa')==before)
+    c,t=tool('set','mabel','role=A grey cat','--go');now=json.loads(raw('wiki/wa')['json']);ok('set',now['role']=='A grey cat' and now['note']==json.loads(before['json'])['note'] and raw('wiki/wa')['secret'] is True and raw('wiki/wa')['owner']=='keeper');uid=t.split('undo ')[1].split()[0]
+    ok('Claude can not touch the copy',not commit(HELP,dict(delete=f'{drop.ROOT}/undo/{uid}')) and not commit(HELP,w(None,'undo',uid,u(raw('wiki/wa')))));ok('friend can not read copies',not can(FRI,'undo/'+uid) and not can(None,'undo/'+uid) and can(KEEP,'undo/'+uid))
+    ok('undo',tool('undo',uid,'--go')[0]==0 and json.loads(raw('wiki/wa')['json'])==json.loads(before['json']))
+    c,t=tool('swap','Mabel','Maud','--camp','Secret table','--go');wa=json.loads(raw('wiki/wa')['json']);ok('swap',wa['n']=='Maud' and wa['note']=='Maud sleeps. Mabelline does not.' and json.loads(raw('wiki/wb')['json'])['note']=='Feeds Maud.' and '2 places' in t)
+    ok('old undo refuses to lose newer words',tool('undo',uid,'--go')[0]!=0)
+    ok('campaign name',tool('set','Secret table','name=New name','--kind','campaign','--go')[0]==0 and json.loads(raw('campaigns/sec1')['json'])['name']=='New name' and raw('campaigns/sec1')['secret'])
+    x=raw('wiki/wb');ok('remove',tool('remove','Rowan','--go')[0]==0 and raw('wiki/wb') is None);ok('put back',tool('undo','gone-wb','--go')[0]==0 and raw('wiki/wb')['json']==x['json'] and raw('wiki/wb')['secret'])
+    ok('remove twice',tool('set','Rowan','q=Hm','--go')[0]==0 and tool('remove','Rowan','--go')[0]==0 and tool('undo','gone-wb','--go')[0]==0 and json.loads(raw('wiki/wb')['json'])['q']=='Hm')
+    ok('friend sees Corin',can(FRI,'wiki/wc'));ok('hide',tool('hide','Corin','--go')[0]==0 and raw('wiki/wc')['secret'] and not can(FRI,'wiki/wc') and can(KEEP,'wiki/wc'))
+    ok('add',tool('add','person','Zed','role=New','--camp','New name','--go')[0]==0 and tool('add','place','Mill','--camp','Open table','--go')[0]==0);z=[x for x in edit.Site().wiki.values() if edit.title(x) in('Zed','Mill')];ok('added right',sorted((edit.title(x),x['raw']['secret'],x['raw']['owner']) for x in z)==[('Mill',False,'keeper'),('Zed',True,'keeper')])
+    from PIL import Image
+    f=tempfile.mktemp('.png');Image.new('RGB',(300,600),'gray').save(f);ok('picture',tool('picture','Zed',f,'--go')[0]==0 and all(json.loads(raw('wiki/'+z['id'])['json'])[k].startswith('data:image/jpeg') for z in z if edit.title(z)=='Zed' for k in('img','full')))
+    c,t=tool('history');ok('history',c==0 and 'Removed Rowan' in t and 'Maud' in t);ok('list and show',tool('list')[0]==0 and 'Hero' not in tool('list')[1] and 'grey' not in tool('show','Maud')[1]);ok('unknown name',tool('set','Nobody','role=x','--go')[0]!=0)
+    # everyone else as before
+    X=raw('wiki/wa');ok('keeper edits and deletes',commit(KEEP,w(None,'wiki','wa',{k:v for k,v in X.items() if k!='edit'})) and commit(KEEP,dict(delete=drop.ROOT+'/wiki/wb')));ok('friend can not',not can(FRI,'wiki/wa') and not commit(FRI,w(None,'wiki','wa',X)) and can(FRI,'campaigns/open1') and commit(FRI,w(None,'wiki','wf',F)))
+    ok('signed out sees only the cover',can(None,'cover/front') and not can(None,'campaigns/open1'))
+    pic=dict(name='Maud',camp='',img='data:image/jpeg;base64,AA',full='data:image/jpeg;base64,AA',at=1);ok('drop box still works',commit(HELP,w(None,'pictures','p1',pic)) and can(KEEP,'pictures/p1') and not can(FRI,'pictures/p1') and not commit(KEEP,w(None,'pictures','p2',pic)) and commit(KEEP,dict(delete=drop.ROOT+'/pictures/p1')))
+finally:E.terminate()
+print('\nEverything passed.' if not bad else f'\n{len(bad)} failed: '+'; '.join(bad));sys.exit(bool(bad))

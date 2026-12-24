@@ -6,7 +6,8 @@
   drop.py remove "Owain"
 
 Signs in as the picture login, whose password comes from STONETOP_PICTURES_PASSWORD. Keep that password in the
-environment's settings, never in this public repository. firestore.rules lets this login use the drop box and nothing else.
+environment's settings, never in this public repository. edit.py changes the wiki directly, once the keeper has said yes; this is
+for pictures the keeper would rather look at first.
 Sending a name again replaces the picture that is waiting under it. Needs Pillow."""
 import argparse,base64,hashlib,io,json,os,re,sys,time,urllib.error,urllib.parse,urllib.request
 EMAIL='pictures@wonderstoneworkshop.com'
@@ -14,7 +15,8 @@ CONF=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','con
 conf=lambda k:re.search(k+r':\s*"([^"]+)"',CONF).group(1)
 AUTH=os.environ.get('STONETOP_AUTH_URL','https://identitytoolkit.googleapis.com')
 STORE=os.environ.get('STONETOP_STORE_URL','https://firestore.googleapis.com')
-DOCS=f"{STORE}/v1/projects/{conf('projectId')}/databases/(default)/documents/pictures"
+ROOT=f"projects/{conf('projectId')}/databases/(default)/documents"
+DOCS=f'{STORE}/v1/{ROOT}/pictures'
 
 def call(method,url,body=None,token=None):
     h={'Content-Type':'application/json'}
@@ -74,4 +76,4 @@ def main():
     if not hit:sys.exit('Nothing is waiting under that name.')
     for i in hit:call('DELETE',f'{DOCS}/{i}',token=token)
     print('Taken back:',o.name)
-main()
+if __name__=='__main__':main()
