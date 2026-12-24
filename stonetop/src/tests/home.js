@@ -6,7 +6,9 @@ const at=()=>new URL(p.url()).hash,mk=async n=>{await p.goto(U+'#');await p.clic
 const here=()=>p.$$eval('.topbar [aria-current]',x=>x.map(y=>y.textContent).join()),link=async n=>{if(w<=820)await p.click('.fold');await p.click(`.topnav button:text-is("${n}")`);await W(150)};
 await p.goto(U+'#wikis');T(N('no wikis yet'),/No wikis yet/.test(await p.innerText('.sheet')));
 const one=await mk('First table'),two=await mk('Second table with a very long name that goes on and on');
-await p.goto(U+'#w-'+one);await p.evaluate(()=>scrollTo(0,3000));await W(100);
+await p.goto(U+'#w-'+one);await W(100);const line=()=>p.$eval('.wbar',x=>{const s=getComputedStyle(x,'::after');return s.content==='none'?0:parseFloat(s.width)});
+T(N('no line under the wiki bar at the top of the page'),await line()===0);T(N('add buttons clear the line below them'),await p.$$eval('.part>.row',L=>L.length>3&&L.every(x=>x.nextElementSibling.getBoundingClientRect().top-x.getBoundingClientRect().bottom>=8)));
+await p.evaluate(()=>scrollTo(0,3000));await W(100);T(N('a line across the page once it sticks'),await line()>=w&&await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.screenshot({path:A+'/shots/home-stuck-'+w+'.png'});await p.fill('#wq','stone');await W(100);T(N('the line stays while searching'),await line()>=w);await p.fill('#wq','');await p.evaluate(()=>scrollTo(0,0));await W(100);T(N('and goes away at the top'),await line()===0);await p.evaluate(()=>scrollTo(0,3000));await W(100);
 T(N('bar stays while scrolling'),await p.$eval('.brand',x=>{const r=x.getBoundingClientRect();return r.top>=0&&r.bottom<=56}));
 T(N('search bar sits under it'),await p.$eval('.wbar',x=>Math.round(x.getBoundingClientRect().top))===56);
 await p.click('.brand');await W(100);T(N('Stonetop goes home, at the top'),at()===''&&await p.evaluate(()=>scrollY)===0&&!!await p.$('.hero'));
@@ -17,7 +19,7 @@ for(const[h,m]of[['','Campaigns'],['#wikis','Wiki'],['#characters','Characters']
 for(const[n,h]of[['Characters','#characters'],['Character builder','#build'],['Handouts','#read-setting'],['Campaigns','']]){await link(n);T(N(n+' opens'),at()===h&&!await p.$('.topnav.open'))}
 T(N('Campaigns brings up the list'),await p.$eval('#camps h2',x=>{const r=x.getBoundingClientRect();return r.top>=56&&r.bottom<innerHeight}));
 if(w<=820){await p.goto(U+'#characters');await p.click('.fold');T(N('folded links are big enough and on screen'),await p.$$eval('.topnav button',x=>x.length===4&&x.every(y=>{const r=y.getBoundingClientRect();return r.height>=44&&r.left>=0&&r.right<=innerWidth})));await p.screenshot({path:A+'/shots/home-menu-'+w+'.png'});await p.keyboard.press('Escape');T(N('Escape closes it'),!await p.isVisible('.topnav'));await p.click('.fold');await p.mouse.click(8,700);T(N('a tap elsewhere closes it'),!await p.isVisible('.topnav'))}
-T(N('Wiki never folds away'),await p.isVisible('.towiki'));await p.click('.towiki');await W(100);T(N('Wiki lists every wiki'),at()==='#wikis'&&(await p.$$('.shelf')).length===2);await p.screenshot({path:A+'/shots/home-wikis-'+w+'.png'});
+T(N('Wiki never folds away'),await p.isVisible('.towiki'));await p.click('.towiki');await W(100);T(N('Wiki lists every wiki'),at()==='#wikis'&&(await p.$$('.shelf')).length===2&&await p.textContent('h1')==='Wiki by campaign');await p.screenshot({path:A+'/shots/home-wikis-'+w+'.png'});
 await p.click('.shelf[data-n="w-'+two+'"]');await W(100);T(N('picking opens that wiki'),at()==='#w-'+two);await p.click('button:text-is("All wikis")');await W(100);T(N('and back to the list'),at()==='#wikis');
 T(N('no errors'),!e.length);await c.close()}
 await b.close()})().catch(e=>{console.log('FAIL',e.message);process.exit(1)})
