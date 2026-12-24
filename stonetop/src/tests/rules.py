@@ -41,12 +41,12 @@ try:
     seed={'cover/front':dict(owner='keeper',img='data:x'),'campaigns/open1':doc(dict(id='open1',name='Open table')),'campaigns/sec1':doc(dict(id='sec1',name='Secret table'),secret=True),
      'campaigns/fr1':doc(dict(id='fr1',name='Friend table'),'friend'),'campaigns/frs':doc(dict(id='frs',name='Friend secret'),'friend','',True),
      'wiki/wa':doc(P('wa','Mabel','sec1',role='A cat',note='Mabel sleeps. Mabelline does not.'),camp='sec1',secret=True),'wiki/wb':doc(P('wb','Rowan','sec1',note='Feeds Mabel.'),camp='sec1',secret=True),
-     'wiki/wc':doc(P('wc','Corin','open1'),camp='open1'),'wiki/wf':doc(P('wf','Theirs','fr1'),'friend','fr1'),'characters/c1':doc(dict(id='c1',name='Hero')),'characters/c2':doc(dict(id='c2',name='Hidden hero'),secret=True,camp='sec1')}
+     'wiki/wc':doc(P('wc','Corin','open1'),camp='open1'),'wiki/wf':doc(P('wf','Theirs','fr1'),'friend','fr1'),'characters/cf':doc(dict(id='cf',name='Their hero'),'friend','open1'),'characters/c1':doc(dict(id='c1',name='Hero',notes='Likes tea',player='K',pronouns='',hp=9,stats=dict(STR=1),items=[dict(n='Rope',w=1)])),'characters/c2':doc(dict(id='c2',name='Hidden hero'),secret=True,camp='sec1')}
     ok('seeded',commit('owner',*[w(None,*k.split('/'),v) for k,v in seed.items()]))
     # what Claude's login can open
-    for p,v in {'wiki/wa':1,'wiki/wc':1,'campaigns/sec1':1,'cover/front':1,'campaigns/fr1':0,'campaigns/frs':0,'wiki/wf':0,'characters/c1':0,'characters/c2':0}.items():ok(f'helper {"reads" if v else "can not read"} {p}',can(HELP,p)==bool(v))
+    for p,v in {'wiki/wa':1,'wiki/wc':1,'campaigns/sec1':1,'cover/front':1,'campaigns/fr1':0,'campaigns/frs':0,'wiki/wf':0,'characters/cf':0,'characters/c1':1,'characters/c2':1}.items():ok(f'helper {"reads" if v else "can not read"} {p}',can(HELP,p)==bool(v))
     q=lambda t,f,v:req('POST',D+':runQuery',dict(structuredQuery={'from':[dict(collectionId=t)],'where':dict(fieldFilter=dict(field=dict(fieldPath=f),op='EQUAL',value=edit.pack(v)))}),HELP)[0]==200
-    ok('helper lists only the keeper\'s',q('wiki','owner','keeper') and not q('wiki','owner','friend') and not q('wiki','secret',False) and not q('characters','owner','keeper'))
+    ok('helper lists only the keeper\'s',q('wiki','owner','keeper') and not q('wiki','owner','friend') and not q('wiki','secret',False) and q('characters','owner','keeper') and not q('characters','owner','friend') and not q('characters','secret',False))
     # changes need an honest copy
     A=raw('wiki/wa');u=lambda was,i='wa',t='wiki':dict(t=t,id=i,was=was,at=1,why='x');N={**A,'json':'{"new":1}','edit':'e1'}
     ok('no change without a copy',not commit(HELP,w(None,'wiki','wa',N)));ok('no change with a false copy',not commit(HELP,w(None,'undo','e1',u({**A,'json':'{}'})),w(None,'wiki','wa',N)))
@@ -55,8 +55,12 @@ try:
     S=raw('campaigns/sec1');ok('can not reveal a campaign',not commit(HELP,w(None,'undo','e1',u(S,'sec1','campaigns')),w(None,'campaigns','sec1',{**S,'secret':False,'edit':'e1'})))
     O=raw('campaigns/open1');ok('can not hide a campaign',not commit(HELP,w(None,'undo','e1',u(O,'open1','campaigns')),w(None,'campaigns','open1',{**O,'secret':True,'edit':'e1'})))
     F=raw('wiki/wf');ok('friend\'s entry is safe',not commit(HELP,w(None,'undo','e1',u(F,'wf')),w(None,'wiki','wf',{**F,'json':'{}','edit':'e1'})))
-    ok('no plain delete',not commit(HELP,dict(delete=drop.ROOT+'/wiki/wa')) and not commit(HELP,dict(delete=drop.ROOT+'/campaigns/open1')));ok('no new campaign',not commit(HELP,w(None,'campaigns','n1',doc(dict(id='n1'),'keeper'))))
-    ok('no characters',not commit(HELP,w(None,'characters','n1',doc(dict(id='n1'),'keeper'))) and not commit(HELP,w(None,'characters','c1',raw('characters/c1'))));ok('no cover',not commit(HELP,w(None,'cover','front',dict(owner='keeper',img='y'))))
+    ok('no plain delete',not commit(HELP,dict(delete=drop.ROOT+'/wiki/wa')) and not commit(HELP,dict(delete=drop.ROOT+'/campaigns/open1')));ok('a new campaign is the keeper\'s',commit(HELP,w(None,'campaigns','n1',doc(dict(id='n1',name='N'),'keeper'))) and not commit(HELP,w(None,'campaigns','n2',doc(dict(id='n2'),'helper'))));commit('owner',dict(delete=drop.ROOT+'/campaigns/n1'))
+    C=raw('characters/c1');CF=raw('characters/cf');ok('no sheet change without a copy',not commit(HELP,w(None,'characters','c1',{**C,'json':'{}','edit':'e1'})) and not commit(HELP,dict(delete=drop.ROOT+'/characters/c1')))
+    ok('friend\'s sheet is safe, even in the keeper\'s campaign',not commit(HELP,w(None,'undo','e1',u(CF,'cf','characters')),w(None,'characters','cf',{**CF,'json':'{}','edit':'e1'})) and not commit(HELP,w(None,'undo','gone-cf',u(CF,'cf','characters')),dict(delete=drop.ROOT+'/characters/cf')) and not commit(HELP,w(None,'characters','n1',doc(dict(id='n1'),'friend'))))
+    ok('no open sheet in a secret campaign, or in a friend\'s',not commit(HELP,w(None,'characters','n1',doc(dict(id='n1'),camp='sec1'))) and not commit(HELP,w(None,'characters','n1',doc(dict(id='n1'),camp='fr1'))))
+    H=raw('characters/c2');ok('can not open up a secret sheet',not commit(HELP,w(None,'undo','e1',u(H,'c2','characters')),w(None,'characters','c2',{**H,'secret':False,'edit':'e1'})))
+    ok('no cover',not commit(HELP,w(None,'cover','front',dict(owner='keeper',img='y'))))
     ok('no open entry in a secret campaign',not commit(HELP,w(None,'wiki','n1',doc(P('n1','X','sec1'),camp='sec1'))));ok('no entry for a friend',not commit(HELP,w(None,'wiki','n1',doc(P('n1','X','fr1'),'friend','fr1'))) and not commit(HELP,w(None,'wiki','n1',doc(P('n1','X','fr1'),camp='fr1'))))
     # the tool
     before=raw('wiki/wa');c,t=tool('set','mabel','role=A grey cat');ok('practice run saves nothing',c==0 and 'A cat' in t and 'Nothing was saved' in t and raw('wiki/wa')==before)
@@ -69,11 +73,16 @@ try:
     x=raw('wiki/wb');ok('remove',tool('remove','Rowan','--go')[0]==0 and raw('wiki/wb') is None);ok('put back',tool('undo','gone-wb','--go')[0]==0 and raw('wiki/wb')['json']==x['json'] and raw('wiki/wb')['secret'])
     ok('remove twice',tool('set','Rowan','q=Hm','--go')[0]==0 and tool('remove','Rowan','--go')[0]==0 and tool('undo','gone-wb','--go')[0]==0 and json.loads(raw('wiki/wb')['json'])['q']=='Hm')
     ok('friend sees Corin',can(FRI,'wiki/wc'));ok('hide',tool('hide','Corin','--go')[0]==0 and raw('wiki/wc')['secret'] and not can(FRI,'wiki/wc') and can(KEEP,'wiki/wc'))
+    ok('reveal',tool('reveal','Corin','--go')[0]==0 and not raw('wiki/wc')['secret'] and can(FRI,'wiki/wc') and tool('hide','Corin','--go')[0]==0);ok('no reveal in a secret campaign',tool('reveal','Rowan','--go')[0]!=0)
+    j=lambda:json.loads(raw('characters/c1')['json']);k=['--kind','character','--go'];c,t=tool('set','Hero','hp=12','stats.STR=2','items.0.n=Long rope','notes=Likes cake',*k);ok('sheet set',c==0 and j()=={**json.loads(C['json']),'hp':12,'stats':{'STR':2},'items':[{'n':'Long rope','w':1}],'notes':'Likes cake'})
+    ok('sheet undo',tool('undo',t.split('undo ')[1].split()[0],'--go')[0]==0 and j()==json.loads(C['json']));ok('sheet refuses nonsense',all(tool('set','Hero',x,*k)[0]!=0 for x in('hp=lots','luck=3','id=zz','camp=zz','items=3','stats.LUCK=1','name= ')) and j()==json.loads(C['json']))
+    ok('friend\'s sheet is not listed',tool('list','--kind','character')[1].count('ero')==2 and 'Their' not in tool('list','--kind','character')[1])
+    ok('sheet removed and back',tool('remove','Hero',*k)[0]==0 and raw('characters/c1') is None and tool('undo','gone-c1','--go')[0]==0 and j()==json.loads(C['json']))
     ok('list keeps hidden names back','Corin' not in tool('list')[1] and 'Corin' in tool('list','--spoilers')[1])
     ok('add',tool('add','person','Zed','role=New','--camp','New name','--go')[0]==0 and tool('add','place','Mill','--camp','Open table','--go')[0]==0);z=[x for x in edit.Site().wiki.values() if edit.title(x) in('Zed','Mill')];ok('added right',sorted((edit.title(x),x['raw']['secret'],x['raw']['owner']) for x in z)==[('Mill',False,'keeper'),('Zed',True,'keeper')])
     from PIL import Image
     f=tempfile.mktemp('.png');Image.new('RGB',(300,600),'gray').save(f);ok('picture',tool('picture','Zed',f,'--go')[0]==0 and all(json.loads(raw('wiki/'+z['id'])['json'])[k].startswith('data:image/jpeg') for z in z if edit.title(z)=='Zed' for k in('img','full')))
-    c,t=tool('history');ok('history',c==0 and 'Removed Rowan' in t and 'Maud' in t);ok('list and show',tool('list')[0]==0 and 'Hero' not in tool('list')[1] and 'grey' not in tool('show','Maud')[1]);ok('unknown name',tool('set','Nobody','role=x','--go')[0]!=0)
+    c,t=tool('history');ok('sheet picture',tool('picture','Hero',f,*k)[0]==0 and j()['img'].startswith('data:image/jpeg') and j()['hp']==9 and tool('nopicture','Hero',*k)[0]==0 and j()['img']=='');ok('history',c==0 and 'Removed Rowan' in t and 'Maud' in t);ok('list and show',tool('list')[0]==0 and 'Hero' not in tool('list')[1] and 'grey' not in tool('show','Maud')[1]);ok('unknown name',tool('set','Nobody','role=x','--go')[0]!=0)
     # everyone else as before
     X=raw('wiki/wa');ok('keeper edits and deletes',commit(KEEP,w(None,'wiki','wa',{k:v for k,v in X.items() if k!='edit'})) and commit(KEEP,dict(delete=drop.ROOT+'/wiki/wb')));ok('friend can not',not can(FRI,'wiki/wa') and not commit(FRI,w(None,'wiki','wa',X)) and can(FRI,'campaigns/open1') and commit(FRI,w(None,'wiki','wf',F)))
     ok('signed out sees only the cover',can(None,'cover/front') and not can(None,'campaigns/open1'))
