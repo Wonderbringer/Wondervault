@@ -26,7 +26,7 @@ const emblem=k=>iconOf(k)?`<img class="em ic" alt="" src="${iconOf(k)}">`:ART?`<
 const src=i=>/^[\w-]{6,80}$/.test(i||'')?'/_blob/'+i:/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(i||'')?i:'';
 const face=c=>src(c.img)?`<img class="em" alt="" src="${src(c.img)}">`:emblem(c.book);
 /* ---------- storage: characters, campaigns, wiki ---------- */
-const TY=['characters','campaigns','wiki'],KEY={characters:'stonetop-sheets-v1',campaigns:'stonetop-campaigns-v1',wiki:'stonetop-wiki-v1'},DR='stonetop-draft-v1',SRC='stonetop-sources-v1';
+const TY=['characters','campaigns','wiki'],KEY={characters:'stonetop-sheets-v1',campaigns:'stonetop-campaigns-v1',wiki:'stonetop-wiki-v1'},DR='stonetop-draft-v1',SRC='stonetop-sources-v1',ORD='stonetop-story-order-v1';
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const mk=f=>Object.fromEntries(TY.map(t=>[t,f(t)]));
 let local=mk(t=>get(KEY[t],{})),pub=mk(()=>({})),mine=mk(()=>({})),shared=mk(()=>({})),theirs=mk(()=>({})),db=null,assets=null,me='',canShare=false;
@@ -311,6 +311,8 @@ const folk=c=>{const L=layered(c),has=new Set(L.map(w=>sheetOf(w,c)?.id));return
 const found=(w,q)=>!q||[w.n,w.role,w.note,w.tags,w.group,w.q,...text(w)].join(' ').toLowerCase().includes(q);
 const kindOf=w=>!wikiF||(wikiF==='book'?!!(w.from||w.base):!w.bare&&!w.from);
 /* player characters are the people with a character sheet in this campaign; everybody else is an NPC. Nothing is saved, so a new sheet moves its person by itself */
+/* the story reads from the first session down, unless this browser asked for the newest first */
+let newest=!!get(ORD,0);const ordSeg=()=>`<span class="seg" role="group" aria-label="Order of sessions" style="margin:0 auto 0 8px">${[['','Oldest first'],['1','Newest first']].map(x=>`<button data-a="sesord" data-n="${x[0]}" aria-pressed="${newest===!!x[0]}">${x[1]}</button>`).join('')}</span>`;
 const isPC=(w,c)=>!!sheetOf(w,c),pcSeg=()=>`<span class="seg" role="group" aria-label="Which people" style="margin:0 auto 0 8px">${[['','Everyone'],['pc','PCs'],['npc','NPCs']].map(x=>`<button data-a="pcfilt" data-n="${x[0]}" aria-pressed="${pcF===x[0]}">${x[1]}</button>`).join('')}</span>`,
  people=(c,x)=>{const L=x.filter(w=>!pcF||isPC(w,c)===(pcF==='pc'));return L.length?faces(c,L):`<p>${wikiQ.trim()||wikiF?`No ${pcF==='pc'?'PCs':'NPCs'} match that.`:pcF==='pc'?'No PCs yet. Anyone with a character sheet in this campaign is one.':'No NPCs yet.'}</p>`};
 /* everyone the characters would know, by picture; the open one sits above the rest.
@@ -372,7 +374,7 @@ function dmList(c){const q=wikiQ.trim().toLowerCase(),L=layered(c).filter(w=>(!w
 const PARTS=['person','place','foe','thread','session','lore'],noThe=s=>s.replace(/^The /,'');
 function wikiList(c){if(c.dm)return dmList(c);const G=gm(c),q=wikiQ.trim().toLowerCase(),L=folk(c).filter(w=>w.kind==='session'?!wikiF:kindOf(w)).filter(w=>found(w,q)).sort((a,b)=>(a.o??999)-(b.o??999)||a.n.localeCompare(b.n));
  return PARTS.map(k=>{const x=L.filter(w=>w.kind===k);if(!x.length&&(q||wikiF||!G))return '';if(['place','foe','lore'].includes(k))x.sort((a,b)=>noThe(a.n).localeCompare(noThe(b.n)));
-  return `<section class="sec rule part" id="wk-${k}"><div class="row sp"><h2>${KIND[k][0]}</h2>${k==='person'&&x.length?pcSeg():''}${G&&!q?`<button data-a="wnew" data-n="${k}">Add ${KIND[k][1].toLowerCase()}</button>`:''}</div>${!x.length?'<p>Nothing here yet.</p>':k==='person'?people(c,x):k==='session'?x.map(w=>entry(w,c)).join(''):`<div class="wk">${x.map(w=>entry(w,c)).join('')}</div>`}</section>`}).join('')||`<p>${q||wikiF?'Nothing in the wiki matches that.':'Nothing here yet.'}</p>`}
+  return `<section class="sec rule part" id="wk-${k}"><div class="row sp"><h2>${KIND[k][0]}</h2>${k==='person'&&x.length?pcSeg():k==='session'&&x.length>1?ordSeg():''}${G&&!q?`<button data-a="wnew" data-n="${k}">Add ${KIND[k][1].toLowerCase()}</button>`:''}</div>${!x.length?'<p>Nothing here yet.</p>':k==='person'?people(c,x):k==='session'?(newest?x.reverse():x).map(w=>entry(w,c)).join(''):`<div class="wk">${x.map(w=>entry(w,c)).join('')}</div>`}</section>`}).join('')||`<p>${q||wikiF?'Nothing in the wiki matches that.':'Nothing here yet.'}</p>`}
 /* the backs of the arcana: only in the wiki of a campaign you run, never in a preview or God view. Where you also play, they stay covered until
    you uncover them. arcb on a character lists the backs its GM has shown to that player. This only picks what is shown: the text itself is in handouts.js */
 let gmQ='';const arcKey=c=>'arc-'+c.id,arcCovered=c=>!!fb&&plays(c)&&!bared.has(arcKey(c));
@@ -463,7 +465,7 @@ function render(){const op=hid('p');if(op||location.hash==='#library')history.re
  let e=id&&document.getElementById(id);if(!e&&key)e=[...document.querySelectorAll('#app [data-a]')].find(x=>x.dataset.a===key[0]&&x.dataset.n===key[1]);
  if(e){e.focus({preventScroll:true});try{if(sel!=null&&/text|search|textarea/.test(e.type))e.setSelectionRange(sel,sel)}catch{}}}
 /* someone else's things are there to read, not to change */
-const READS=new Set(['hash','top','goto','roll','dmg','fdmg','wfilt','srcs','wcopy']);
+const READS=new Set(['hash','top','goto','roll','dmg','fdmg','wfilt','srcs','sesord','wcopy']);
 function lockUp(){const p=hid('k')||hid('w')||hid('m'),c=cid()&&cur();if(p&&!ok('campaigns',one('campaigns',p)))document.querySelectorAll('[data-a=cedit],[data-a=wnew],[data-a=wedit],[data-a=mapdel]').forEach(x=>x.remove());
  if(c&&!ok('characters',c)){document.querySelectorAll('#app .wrap.desk input:not(#bq),#app .wrap.desk textarea,#app .wrap.desk select').forEach(x=>x.disabled=true);document.querySelectorAll('#app .wrap.desk button[data-a]').forEach(x=>{if(!READS.has(x.dataset.a))x.hidden=true})}}
 const go=h=>{if(h==='home')h='';if(location.hash.replace('#','')===h)render();else location.hash=h};
@@ -569,7 +571,7 @@ showback:n=>{const[id,pc]=n.split('|'),c=one('characters',pc),on=c?.arcb?.includ
 picflip:n=>{flips.has(n)?flips.delete(n):flips.add(n);render()},
 pictoss:async n=>{if(tossing!==n){tossing=n;render();return}tossing='';try{await cloud.write([{t:'pictures',id:n}])}catch{toast('Could not throw it away. Try again.')}},
 picsin:async()=>{const ops=[];let n=0;for(const p of waiting){const hits=picHits(p),use=hits.filter(h=>picOn(h,hits));if(!use.length)continue;for(const{w}of use){ops.push({t:'wiki',o:{...clone(w),img:p.img,full:p.full}});n++}ops.push({t:'pictures',id:p.id})}if(!n)return;try{await cloud.write(ops);toast(n===1?'1 picture is in the wiki.':n+' pictures are in the wiki.')}catch{toast('Could not save the pictures. Try again.')}},
-wfilt:n=>{wikiF=n;render()},pcfilt:n=>{pcF=n;render();$(`[data-a=pcfilt][data-n="${n}"]`)?.focus({preventScroll:true})},srcs:()=>{sources=!sources;put(SRC,sources?1:0);render()},wx:()=>{wEd=null;confirmDel='';render()},
+wfilt:n=>{wikiF=n;render()},pcfilt:n=>{pcF=n;render();$(`[data-a=pcfilt][data-n="${n}"]`)?.focus({preventScroll:true})},sesord:n=>{newest=!!n;put(ORD,newest?1:0);render();$(`[data-a=sesord][data-n="${n}"]`)?.focus({preventScroll:true})},srcs:()=>{sources=!sources;put(SRC,sources?1:0);render()},wx:()=>{wEd=null;confirmDel='';render()},
 wsave:()=>{const w=wEd;if(!w.n.trim()){toast('Give it a name first.');$('#w-n').focus();return}wEd=null;if(w.id)store(w);else{w.id=uid();if(w.pc&&face1==='c:'+w.pc)face1=w.id;if(w.kind==='session')w.o=wiki(w.camp).filter(x=>x.kind==='session').length+1;add('wiki',w)}syncLeft(w.camp);render();toast(w.n+' saved.')},
 wdel:async()=>{if(confirmDel!=='w'){confirmDel='w';render();return}const w=wEd;wEd=null;confirmDel='';try{await drop('wiki',w.id);syncLeft(w.camp);toast(w.base?w.n+' is back to the book version.':w.n+' deleted.')}catch{toast('Could not delete it. Try again.')}render()},wcopy:n=>{copying=n;render();$('#cp').focus()},
 pic:()=>$('#pic').click(),
