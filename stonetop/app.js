@@ -121,7 +121,7 @@ const poolName=()=>[4,6,8,10,12,20].map(n=>[pool.filter(x=>x===n).length,n]).fil
 
 /* ---------- views ---------- */
 const WEB=typeof FIREBASE!=='undefined'&&!!FIREBASE;
-const foot=`<footer class="wrap">Playbook text from <i>Stonetop</i> by Jeremy Strandberg (Lampblack &amp; Brimstone), <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, laid out here as an interactive sheet and shared under the same licence. Unofficial. ${WEB||ART?`Art on the home ${WEB?'and sign-in pages':'page'} and the playbook icons are \u00a9 Lucie Arnoux, from the <i>Stonetop</i> books, and aren\u2019t covered by that licence. Pictures on the wiki are AI generations.`:'Drawings are original to this page.'}</footer>`;
+const foot=`<footer class="wrap">Playbook text from <i>Stonetop</i> by Jeremy Strandberg (Lampblack &amp; Brimstone), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, laid out here as an interactive sheet and shared under the same licence. Unofficial. ${WEB||ART?`Art on the home ${WEB?'and sign-in pages':'page'} and the playbook icons are \u00a9 Lucie Arnoux, from the <i>Stonetop</i> books, and aren\u2019t covered by that licence. Pictures on the wiki are AI generations.`:'Drawings are original to this page.'}</footer>`;
 const sec=(h,body,small='',id='')=>`<section class="sec rule"${id?` id="${id}"`:''}><h2>${h}${small?` <small>${small}</small>`:''}</h2>${body}</section>`;
 const holder=()=>location.hash==='#new'?draft:cur();
 const mark=(k,html,cls='')=>`<label class="tick ${cls}"><input type="checkbox" data-a="mark" data-n="${esc(k)}" ${holder()?.marks?.[k]?'checked':''}><span>${html}</span></label>`;
