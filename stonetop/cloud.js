@@ -17,7 +17,10 @@ google:()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()),
 email:(e,p)=>A.signInWithEmailAndPassword(auth,e,p),
 async create(e,p,n){const r=await A.createUserWithEmailAndPassword(auth,e,p);await A.updateProfile(r.user,{displayName:n});cb.user(person(r.user))},
 reset:e=>A.sendPasswordResetEmail(auth,e),out:()=>A.signOut(auth),
-front:o=>{const b=F.writeBatch(fs),r=F.doc(fs,'cover','front');o?b.set(r,o):b.delete(r);return b.commit()},
+/* never deleted, only emptied: whoever owns this record looks after the site */
+front:o=>{const b=F.writeBatch(fs);b.set(F.doc(fs,'cover','front'),o);return b.commit()},
+/* everyone's secret things, for whoever looks after the site; quiet when the rules say no */
+everything(id){for(const t of TYPES)subs.push(F.onSnapshot(F.query(F.collection(fs,t),F.where('secret','==',true)),s=>{rows['theirs'+t]=['theirs',t,unpack(s).filter(r=>r[1].owner!==id)];cb.rows(...rows['theirs'+t])},()=>{}))},
 /* the picture drop box; quiet when this person may not open it, or the newest rules aren't published yet */
 pictures:f=>{subs.push(F.onSnapshot(F.query(F.collection(fs,'pictures')),s=>f(s.docs.map(d=>({...d.data(),id:d.id}))),()=>{}))},
 again:()=>Object.values(rows).forEach(r=>cb.rows(...r)),

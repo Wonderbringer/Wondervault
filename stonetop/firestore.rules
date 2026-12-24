@@ -1,5 +1,6 @@
 rules_version = '2';
 // Stonetop: open campaigns are visible to everyone signed in; secret ones only to their owner.
+// Whoever looks after the site can read everything, secret or not, but change only their own things.
 // Someone who isn't signed in can read the open things of whoever looks after the site, and change nothing.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -16,7 +17,7 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/campaigns/$(id))
         && get(/databases/$(database)/documents/campaigns/$(id)).data.owner == request.auth.uid;
     }
-    function visible() { return signedIn() && (resource.data.secret == false || mine(resource.data)); }
+    function visible() { return signedIn() && (resource.data.secret == false || mine(resource.data)) || keeper(); }
     // Things in a secret campaign are always secret. In an open one, whoever runs it can hide things too.
     function fits(d) {
       return d.secret is bool && d.camp is string
@@ -50,7 +51,7 @@ service cloud.firestore {
       allow get: if true;
       allow create: if signedIn() && mine(request.resource.data) && request.resource.data.img is string;
       allow update: if signedIn() && mine(resource.data) && mine(request.resource.data) && request.resource.data.img is string;
-      allow delete: if signedIn() && mine(resource.data);
+      // no deleting: whoever sets this first looks after the site, so the place must never fall empty
     }
     // The picture drop box: Claude leaves portraits here, and whoever looks after the site puts them into the wiki.
     match /pictures/{id} {
