@@ -2,7 +2,8 @@ rules_version = '2';
 // Stonetop: open campaigns are visible to everyone signed in; secret ones only to their owner.
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Claude's picture login. It may only leave pictures in the drop box below; everything else treats it as signed out.
+    // Claude's login. It may leave pictures in the drop box, and read and change the campaigns and wikis of whoever looks
+    // after the site. It can't open characters or anyone else's campaigns; every rule that says signedIn() leaves it out.
     function helper() { return request.auth != null && request.auth.token.get('email', '') == 'pictures@wonderstoneworkshop.com'; }
     function signedIn() { return request.auth != null && !helper(); }
     function mine(d) { return d.owner == request.auth.uid; }
@@ -23,6 +24,19 @@ service cloud.firestore {
             && (d.secret == false || runs(d.camp))));
     }
 
+    // Whoever set the front page picture looks after the site.
+    function keeperId() { return get(/databases/$(database)/documents/cover/front).data.owner; }
+    function keeper() { return signedIn() && exists(/databases/$(database)/documents/cover/front) && keeperId() == request.auth.uid; }
+    function forKeeper(d) { return helper() && d.owner == keeperId(); }
+    // Claude's changes only go through together with a copy of what was there before, kept in /undo.
+    // It can't change who owns a thing or which campaign it is in, and it can hide a thing but never reveal one.
+    function undoCopy(id) { return getAfter(/databases/$(database)/documents/undo/$(id)).data; }
+    function copied(t, id, copy) { return undoCopy(copy).t == t && undoCopy(copy).id == id && undoCopy(copy).was == resource.data; }
+    function helperEdits(t, id, d) {
+      return forKeeper(resource.data) && d.diff(resource.data).affectedKeys().hasOnly(['json', 'secret', 'edit'])
+        && d.json is string && d.edit is string && !d.edit.matches('gone-.*') && copied(t, id, d.edit);
+    }
+
     // The front page picture: anyone can see it, only the person who first set it can change it.
     match /cover/front {
       allow get: if true;
@@ -32,10 +46,6 @@ service cloud.firestore {
     }
     // The picture drop box: Claude leaves portraits here, and whoever looks after the site puts them into the wiki.
     match /pictures/{id} {
-      function keeper() {
-        return signedIn() && exists(/databases/$(database)/documents/cover/front)
-          && get(/databases/$(database)/documents/cover/front).data.owner == request.auth.uid;
-      }
       function picture(d) {
         return d.keys().hasOnly(['name', 'camp', 'img', 'full', 'at'])
           && d.name is string && d.name.size() > 0 && d.name.size() <= 120
@@ -46,8 +56,23 @@ service cloud.firestore {
       allow read, delete: if helper() || keeper();
       allow create, update: if helper() && picture(request.resource.data);
     }
+    // What was there before each of Claude's changes. Claude can add to it but never change or erase it.
+    match /undo/{copy} {
+      function was(d) { return get(/databases/$(database)/documents/$(d.t)/$(d.id)).data; }
+      function honest(d) {
+        return d.keys().hasOnly(['t', 'id', 'was', 'at', 'why']) && d.t in ['campaigns', 'wiki'] && d.id is string
+          && d.at is number && d.why is string && d.why.size() <= 300 && d.was == was(d) && d.was.owner == keeperId();
+      }
+      allow read: if helper() || keeper();
+      allow create: if helper() && honest(request.resource.data);
+      // a removed thing has one place, gone-<id>, used again only if it was put back and is removed once more
+      allow update: if helper() && copy == 'gone-' + request.resource.data.id && honest(request.resource.data)
+        && !existsAfter(/databases/$(database)/documents/wiki/$(request.resource.data.id));
+      allow delete: if keeper();
+    }
     match /campaigns/{id} {
-      allow read: if visible();
+      allow read: if visible() || forKeeper(resource.data);
+      allow update: if helperEdits('campaigns', id, request.resource.data) && request.resource.data.secret == resource.data.secret;
       allow create: if signedIn() && mine(request.resource.data) && request.resource.data.secret is bool;
       allow update: if signedIn() && mine(resource.data) && mine(request.resource.data) && request.resource.data.secret is bool;
       allow delete: if signedIn() && mine(resource.data);
@@ -60,7 +85,14 @@ service cloud.firestore {
       allow delete: if signedIn() && mine(resource.data);
     }
     match /wiki/{id} {
-      allow read: if visible();
+      allow read: if visible() || forKeeper(resource.data);
+      allow create: if forKeeper(request.resource.data) && request.resource.data.keys().hasOnly(['owner', 'secret', 'camp', 'json', 'edit'])
+        && request.resource.data.json is string && request.resource.data.secret is bool && hasCampaign(request.resource.data.camp)
+        && campaign(request.resource.data.camp).owner == keeperId()
+        && (campaign(request.resource.data.camp).secret == false || request.resource.data.secret == true);
+      allow update: if helperEdits('wiki', id, request.resource.data)
+        && (request.resource.data.secret == resource.data.secret || request.resource.data.secret == true);
+      allow delete: if forKeeper(resource.data) && copied('wiki', id, 'gone-' + id);
       allow create: if signedIn() && mine(request.resource.data) && runs(request.resource.data.camp) && fits(request.resource.data);
       allow update: if signedIn() && ranBefore(resource.data.camp) && runs(request.resource.data.camp)
         && request.resource.data.owner == resource.data.owner && fits(request.resource.data);
