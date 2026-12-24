@@ -14,11 +14,11 @@ T('there are backs to look for ('+X.length+')',X.length>70);
 for(const[n,p]of[['visitor',v],['player',l],['game master',f],['site owner',s]]){await go(p,'read-arcana');T(n+': handouts show fronts and no back',(await p.$$('#al .arc')).length===82&&await leaks(p)===0&&!await p.$('[data-a=turn]'))}
 await f.fill('#aq','sword');T('searching the handouts shows no back',await leaks(f)===0);
 await go(f,'w-ferns1');T('the game master has every back in their wiki',await leaks(f)===X.length&&(await f.$$('#gl details')).length===82);await f.$eval('#wk-arcana',x=>x.scrollIntoView());await shot(f,'wiki');
-await go(l,'w-ferns1');T('a player\u2019s wiki has none',!await l.$('#wk-arcana')&&await leaks(l)===0);await go(l,'c-leehero');T('nor their sheet',await leaks(l)===0&&/stays hidden until your GM/.test(await plain(l)));
+await go(l,'w-ferns1');T('a player\u2019s wiki has none',!await l.$('#wk-arcana')&&await leaks(l)===0);await go(l,'c-leehero');T('nor their sheet',await leaks(l)===0&&/stay hidden until your GM/.test(await plain(l)));
 await go(f,'k-ferns1');await f.click('[data-a=preview]');await go(f,'w-ferns1');T('nor the preview',!await f.$('#wk-arcana'));await go(f,'');await go(f,'w-ferns1');
 await f.fill('#gq','zzzz');T('search',/No arcanum matches/.test(await plain(f)));await f.fill('#gq','');await f.click('[data-o=gJ1] summary');await f.click('[data-a=showback][data-n="J1|leehero"]');await W(f,1500);
-T('shown to one player',JSON.parse((await db.get('characters/leehero')).json).arcb?.[0]==='J1'&&await leaks(l)<=1&&/The back:/.test(await plain(l)));await l.$eval('[data-o=aJ1]',x=>{x.open=true;x.scrollIntoView()});await shot(l,'sheet');
-await f.click('[data-a=showback][data-n="J1|leehero"]');await W(f,1500);T('and hidden again',!/The back:/.test(await plain(l)));
+T('shown to one player',JSON.parse((await db.get('characters/leehero')).json).arcb?.[0]==='J1'&&await leaks(l)<=1&&/Secrets:/.test(await plain(l)));await l.$eval('[data-o=aJ1]',x=>{x.open=true;x.scrollIntoView()});await shot(l,'sheet');
+await f.click('[data-a=showback][data-n="J1|leehero"]');await W(f,1500);T('and hidden again',!/Secrets:/.test(await plain(l)));
 await go(s,'w-sams1');T('covered where you run it and play in it',await leaks(s)===0&&!!await s.$('#wk-arcana [data-a=bare]'));await s.$eval('#wk-arcana',x=>x.scrollIntoView());await shot(s,'covered');
 await s.click('#wk-arcana [data-a=bare]');T('asks first',await leaks(s)===0);await s.click('#wk-arcana [data-a=bare]');T('uncovered',await leaks(s)===X.length);await s.click('#wk-arcana [data-a=bare]');T('covered again',await leaks(s)===0);
 await s.click('.viewbtn');await W(s,900);await go(s,'w-ferns1');T('God view has no backs of somebody else\u2019s campaign',await leaks(s)===0);
