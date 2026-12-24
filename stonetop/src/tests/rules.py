@@ -19,7 +19,7 @@ class Auth(http.server.BaseHTTPRequestHandler):
     def log_message(*a):pass
 threading.Thread(target=http.server.HTTPServer(('127.0.0.1',AP),Auth).serve_forever,daemon=True).start()
 def req(m,path,body=None,tok='owner'):
-    r=urllib.request.Request(f'http://127.0.0.1:{PORT}{path}',method=m,data=body and json.dumps(body).encode(),headers={'Content-Type':'application/json','Authorization':'Bearer '+tok} if tok else {})
+    r=urllib.request.Request(f'http://127.0.0.1:{PORT}{path}',method=m,data=body and json.dumps(body).encode(),headers={'Content-Type':'application/json',**({'Authorization':'Bearer '+tok} if tok else {})})
     try:
         with urllib.request.urlopen(r) as x:return x.status,json.loads(x.read() or b'{}')
     except urllib.error.HTTPError as e:return e.code,e.read().decode()
@@ -85,7 +85,16 @@ try:
     c,t=tool('history');ok('sheet picture',tool('picture','Hero',f,*k)[0]==0 and j()['img'].startswith('data:image/jpeg') and j()['hp']==9 and tool('nopicture','Hero',*k)[0]==0 and j()['img']=='');ok('history',c==0 and 'Removed Rowan' in t and 'Maud' in t);ok('list and show',tool('list')[0]==0 and 'Hero' not in tool('list')[1] and 'grey' not in tool('show','Maud')[1]);ok('unknown name',tool('set','Nobody','role=x','--go')[0]!=0)
     # everyone else as before
     X=raw('wiki/wa');ok('keeper edits and deletes',commit(KEEP,w(None,'wiki','wa',{k:v for k,v in X.items() if k!='edit'})) and commit(KEEP,dict(delete=drop.ROOT+'/wiki/wb')));ok('friend can not',not can(FRI,'wiki/wa') and not commit(FRI,w(None,'wiki','wa',X)) and can(FRI,'campaigns/open1') and commit(FRI,w(None,'wiki','wf',F)))
-    ok('signed out sees only the cover',can(None,'cover/front') and not can(None,'campaigns/open1'))
+    # visitors, who aren't signed in: the keeper's open things, to read and nothing else
+    commit('owner',w(None,'wiki','v1',doc(P('v1','Shown','open1'),camp='open1')),w(None,'wiki','v2',doc(P('v2','Kept back','open1',hid=1),camp='open1',secret=True)),w(None,'campaigns','dm1',doc(dict(id='dm1',dm=1),secret=True)),w(None,'wiki','v3',doc(P('v3','For the DM','dm1'),camp='dm1',secret=True)),w(None,'campaigns','frs',doc(dict(id='frs'),'friend','',True)),w(None,'pictures','p0',dict(name='X',camp='',img='x',full='x',at=1)))
+    for p,v in {'cover/front':1,'campaigns/open1':1,'wiki/v1':1,'wiki/v2':0,'campaigns/dm1':0,'wiki/v3':0,'campaigns/sec1':0,'characters/c2':0,'characters/c1':1,'campaigns/fr1':0,'campaigns/frs':0,'wiki/wf':0,'characters/cf':0,'pictures/p0':0,'undo/'+uid:0}.items():ok(f'visitor {"reads" if v else "can not read"} {p}',raw(p) is not None and can(None,p)==bool(v))
+    def lists(t,**f):
+        c,x=req('POST',D+':runQuery',dict(structuredQuery={'from':[dict(collectionId=t)],**(dict(where=dict(compositeFilter=dict(op='AND',filters=[dict(fieldFilter=dict(field=dict(fieldPath=k),op='EQUAL',value=edit.pack(v))) for k,v in f.items()]))) if f else {})}),None)
+        return sorted(r['document']['name'].rsplit('/',1)[1] for r in x if 'document' in r) if c==200 else None
+    ok('visitor lists only open things',all(raw(f'{t}/{i}')['secret'] is False and raw(f'{t}/{i}')['owner']=='keeper' for t in('campaigns','wiki','characters') for i in lists(t,secret=False,owner='keeper')) and 'v1' in lists('wiki',secret=False,owner='keeper') and 'v2' not in lists('wiki',secret=False,owner='keeper'))
+    ok('visitor can not ask for more',all(lists(t,**f) is None for t in('campaigns','wiki','characters') for f in({},dict(secret=False),dict(owner='keeper'),dict(secret=True,owner='keeper'),dict(secret=False,owner='friend'))) and all(lists(t) is None for t in('undo','pictures','cover')))
+    V=raw('wiki/v1');ok('visitor changes nothing',not any([commit(None,w(None,'wiki','v1',{**V,'json':'{}'})),commit(None,dict(delete=drop.ROOT+'/wiki/v1')),commit(None,w(None,'wiki','v9',V)),commit(None,w(None,'campaigns','v9',doc(dict(id='v9')))),commit(None,w(None,'characters','v9',doc(dict(id='v9')))),commit(None,w(None,'cover','front',dict(owner='keeper',img='y'))),commit(None,w(None,'undo','v9',u(V,'v1'))),commit(None,w(None,'pictures','v9',dict(name='X',camp='',img='data:image/jpeg;base64,AA',full='data:image/jpeg;base64,AA',at=1)))]))
+    commit('owner',*[dict(delete=drop.ROOT+'/'+p) for p in('pictures/p0','wiki/v1','wiki/v2','wiki/v3','campaigns/dm1')])
     pic=dict(name='Maud',camp='',img='data:image/jpeg;base64,AA',full='data:image/jpeg;base64,AA',at=1);ok('drop box still works',commit(HELP,w(None,'pictures','p1',pic)) and can(KEEP,'pictures/p1') and not can(FRI,'pictures/p1') and not commit(KEEP,w(None,'pictures','p2',pic)) and commit(KEEP,dict(delete=drop.ROOT+'/pictures/p1')))
 finally:E.terminate()
 print('\nEverything passed.' if not bad else f'\n{len(bad)} failed: '+'; '.join(bad));sys.exit(bool(bad))

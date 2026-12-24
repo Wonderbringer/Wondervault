@@ -8,8 +8,11 @@ const unpack=s=>s.docs.map(d=>{const x=d.data();let o={};try{o=JSON.parse(x.json
 const stop=()=>{subs.forEach(f=>f());subs=[];rows={}};
 function listen(id){for(const t of TYPES){const c=F.collection(fs,t),on=(k,q)=>subs.push(F.onSnapshot(q,s=>{rows[k+t]=[k,t,unpack(s)];cb.rows(k,t,rows[k+t][2])},cb.error));
  on('open',F.query(c,F.where('secret','==',false)));on('secret',F.query(c,F.where('owner','==',id),F.where('secret','==',true)))}}
+/* a visitor: only the open things of whoever looks after the site, and nothing at all until the newest rules are published */
+function visit(owner){let live=true;const no=()=>{if(live){live=false;stop();cb.visit(false)}},slow=setTimeout(()=>cb.visit(false),8000);subs.push(()=>{live=false;clearTimeout(slow)});
+ for(const t of TYPES)subs.push(F.onSnapshot(F.query(F.collection(fs,t),F.where('secret','==',false),F.where('owner','==',owner)),s=>{if(!live)return;rows['open'+t]=['open',t,unpack(s)];cb.rows(...rows['open'+t]);if(t==='campaigns'){clearTimeout(slow);cb.visit(true)}},no))}
 return{
-async start(h){cb=h;const[a,b,c]=await Promise.all([at('app'),at('auth'),at('firestore')]);A=b;F=c;const app=a.initializeApp(FIREBASE);auth=A.getAuth(app);fs=F.getFirestore(app);F.getDoc(F.doc(fs,'cover','front')).then(d=>h.front(d.exists()?d.data():null)).catch(()=>{});A.onAuthStateChanged(auth,u=>{stop();cb.user(person(u));if(u)listen(u.uid)})},
+async start(h){cb=h;const[a,b,c]=await Promise.all([at('app'),at('auth'),at('firestore')]);A=b;F=c;const app=a.initializeApp(FIREBASE);auth=A.getAuth(app);fs=F.getFirestore(app);const front=F.getDoc(F.doc(fs,'cover','front')).then(d=>d.exists()?d.data():null);front.then(h.front).catch(()=>{});let now=0;A.onAuthStateChanged(auth,u=>{stop();const n=++now;cb.user(person(u));if(u)listen(u.uid);else front.catch(()=>null).then(o=>{if(n!==now)return;if(o)visit(o.owner);else cb.visit(false)})})},
 google:()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()),
 email:(e,p)=>A.signInWithEmailAndPassword(auth,e,p),
 async create(e,p,n){const r=await A.createUserWithEmailAndPassword(auth,e,p);await A.updateProfile(r.user,{displayName:n});cb.user(person(r.user))},

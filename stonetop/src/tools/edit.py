@@ -192,6 +192,7 @@ def main():
         if o.go:done(S.remove(x,'Removed '+title(x)))
         return finish()
     if o.do=='set':
+        if t=='wiki' and dict(x.split('=',1) for x in o.pairs if '=' in x).get('mode')=='hide' and not S.camps[x['raw']['camp']]['raw']['secret']:sys.exit('Visitors could still read what is written there. The keeper can leave a page of the book out on the site, under "Change for this campaign".')
         b=sheet(a,o.pairs) if t=='characters' else {**b,**pairs(t,o.pairs)};why+='changed '+', '.join(SAY.get(k,k) for k in b if b[k]!=a.get(k))
     if o.do=='picture':b['img'],b['full']=shrink(o.file);why+='new picture'
     if o.do=='nopicture':b['img']='';b.pop('full',None);why+='took the picture away'
