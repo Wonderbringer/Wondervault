@@ -14,6 +14,8 @@
 
 NOTHING IS SAVED WITHOUT --go. Run it without first, tell the keeper what will change, and add --go only once they said yes.
 --camp "Name" picks a campaign when a name is in more than one. --kind campaign works on the campaign itself: set "Name" name="New name".
+The keeper may be a player too: list counts hidden and sealed entries without naming them, unless --spoilers. Never
+mention hidden, sealed or DM wiki material to the keeper unless they ask for it.
 Signs in like drop.py. firestore.rules lets this login into the keeper's campaigns and wikis only, never into characters,
 and refuses any change that doesn't leave a copy of what was there before. Never paste what this prints into the public repository."""
 import argparse,json,os,re,secrets,sys,time
@@ -96,7 +98,7 @@ def main():
         a=s.add_parser(n)
         for x in args:a.add_argument(x,**(dict(nargs='*') if x=='pairs' else dict(nargs='?',default='') if x=='words' else {}))
         a.add_argument('--camp',default='');a.add_argument('--kind',default='',choices=['campaign',*KINDS,'']);a.add_argument('--go',action='store_true');return a
-    cmd('list','words');cmd('show','name');cmd('set','name','pairs');cmd('swap','old','new');cmd('picture','name','file');cmd('nopicture','name')
+    cmd('list','words').add_argument('--spoilers',action='store_true');cmd('show','name');cmd('set','name','pairs');cmd('swap','old','new');cmd('picture','name','file');cmd('nopicture','name')
     cmd('add','what','name','pairs').add_argument('--hide',action='store_true');cmd('hide','name');cmd('remove','name');cmd('history');cmd('undo','id')
     o=p.parse_args();S=Site();done=lambda i:print('Saved. To put it back: edit.py undo '+i+' --go') if o.go else None
     def finish():
@@ -107,6 +109,8 @@ def main():
             L=[x for x in S.wiki.values() if x['raw']['camp']==c['id'] and o.words.lower() in ' '.join(str(x['o'].get(k,'')) for k in WORDS['wiki']).lower()]
             print(f'{title(c)} (campaign{", secret" if c["raw"]["secret"] else ""}{", the DM wiki" if c["o"].get("dm") else ""}): {len(L)} entries')
             if c['o'].get('dm') and not (o.camp or o.words):print('  not listed; use --camp to see it');continue
+            shut=[x for x in L if x['o'].get('hid') or x['o'].get('seal') or x['o'].get('mode')=='hide']
+            if shut and not o.spoilers:print(f'  {len(shut)} hidden, not named');L=[x for x in L if x not in shut]
             for x in sorted(L,key=lambda x:(x['o']['kind'],title(x))):print(f'  {x["o"]["kind"]:8}{title(x)}{"  [hidden]" if x["o"].get("hid") else ""}{"  [picture]" if x["o"].get("img") else ""}')
         return
     if o.do=='history':
