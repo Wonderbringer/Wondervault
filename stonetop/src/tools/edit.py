@@ -9,7 +9,7 @@
   edit.py picture "Mabel" mabel.png          or: nopicture "Mabel"
   edit.py add person "Mabel" role="The miller" [--hide]
   edit.py hide "Mabel"                       players can't see it; the keeper can, and can reveal it
-  edit.py reveal "Mabel"                     only in a campaign that isn't secret
+  edit.py reveal "Mabel"                     to everyone in an open campaign, to its members in the others
   edit.py remove "Mabel"
   edit.py history                            what this tool changed, newest first
   edit.py undo ID                            put one change back
@@ -77,9 +77,15 @@ class Site:
         if new is not None:w['currentDocument']=dict(exists=not new)
         return w
     def copy(self,x,i,why):return self.put('undo',i,dict(t=x['t'],id=x['id'],was=x['raw'],at=int(time.time()*1000),why=why[:300]))
+    def shows(self,t,o,raw):
+        """whether the members of a members-only campaign may load this, as showsTo() in app.js has it"""
+        c=self.camps.get(raw.get('camp'))
+        return bool(t!='campaigns' and c and c['raw']['secret'] and raw['secret'] and not c['o'].get('dm') and not (o.get('hid') or o.get('seal') or o.get('mode')=='hide'))
     def change(self,x,o,why,secret=None):
         i=secrets.token_hex(6);d={**x['raw'],'json':json.dumps(o,ensure_ascii=False,separators=(',',':')),'edit':i}
         if secret is not None:d['secret']=secret
+        shows=self.shows(x['t'],o,d)
+        if shows or 'shown' in d:d['shown']=shows
         self.commit([self.copy(x,i,why),self.put(x['t'],x['id'],d,False)]);return i
     def remove(self,x,why):
         i='gone-'+x['id'];self.commit([self.copy(x,i,why),dict(delete=f'{ROOT}/{x["t"]}/{x["id"]}',currentDocument=dict(exists=True))]);return i
@@ -134,7 +140,7 @@ def main():
         for c in S.camps.values():
             if o.camp and c is not S.camp(o.camp):continue
             L=[x for x in S.wiki.values() if x['raw']['camp']==c['id'] and o.words.lower() in ' '.join(str(x['o'].get(k,'')) for k in WORDS['wiki']).lower()]
-            print(f'{title(c)} (campaign{", secret" if c["raw"]["secret"] else ""}{", the DM wiki" if c["o"].get("dm") else ""}): {len(L)} entries')
+            print(f'{title(c)} (campaign{", members only" if c["raw"]["secret"] else ""}{", the DM wiki" if c["o"].get("dm") else ""}): {len(L)} entries')
             if c['o'].get('dm') and not (o.camp or o.words):print('  not listed; use --camp to see it');continue
             shut=[x for x in L if x['o'].get('hid') or x['o'].get('seal') or x['o'].get('mode')=='hide']
             if shut and not o.spoilers:print(f'  {len(shut)} hidden, not named');L=[x for x in L if x not in shut]
@@ -176,7 +182,9 @@ def main():
         if o.what=='session':w['o']=1+sum(x['raw']['camp']==c['id'] and x['o']['kind']=='session' for x in S.wiki.values())
         if o.hide:w['hid']=1
         print('New',o.what,'in',title(c)+(', hidden from players' if o.hide else ''));diff({},{k:v for k,v in w.items() if v and k in WORDS['wiki']+EXTRA['wiki']})
-        if o.go:S.commit([S.put('wiki',i,dict(owner=S.keeper,secret=bool(c['raw']['secret'] or o.hide),camp=c['id'],json=json.dumps(w,ensure_ascii=False,separators=(',',':'))),True)]);print('Saved.')
+        d=dict(owner=S.keeper,secret=bool(c['raw']['secret'] or o.hide),camp=c['id'],json=json.dumps(w,ensure_ascii=False,separators=(',',':')))
+        if S.shows('wiki',w,d):d['shown']=True
+        if o.go:S.commit([S.put('wiki',i,d,True)]);print('Saved.')
         return finish()
     x=S.one(o.name,o.camp,o.kind);a=x['o'];t=x['t'];b=dict(a);secret=None;why=title(x)+': '
     if o.do=='show':
@@ -201,8 +209,9 @@ def main():
     if o.do=='nopicture':b['img']='';b.pop('full',None);why+='took the picture away'
     if o.do=='hide':b['hid']=1;secret=True;why+='hidden from players'
     if o.do=='reveal':
-        if S.camps[x['raw']['camp']]['raw']['secret']:sys.exit('Its whole campaign is secret, so there is nobody to reveal it to.')
-        b.pop('hid',None);secret=False;why+='revealed to players'
+        c=S.camps[x['raw']['camp']]
+        if c['o'].get('dm'):sys.exit('The DM wiki is its owner\'s alone, so there is nobody to reveal it to.')
+        b.pop('hid',None);secret=c['raw']['secret'];why+='revealed to players'
     if a==b:print('It already says that. Nothing to change.');return
     print(title(x),'in',S.where(x));diff(a,b)
     if o.go:done(S.change(x,b,why,secret))

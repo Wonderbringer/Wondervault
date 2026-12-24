@@ -1,13 +1,15 @@
 rules_version = '2';
-// Stonetop: open campaigns are visible to everyone signed in; secret ones only to their owner.
-// Whoever looks after the site can read everything, secret or not, but change only their own things.
+// Stonetop: a campaign is either open, for everyone signed in, or for its members only (secret == true).
+// Members read what is in it, except what whoever runs it keeps hidden: only things with shown == true reach them.
+// Whoever looks after the site can read everything, secret or not, but change only their own things. They alone see
+// the list of accounts, and can block one.
 // Someone who isn't signed in can read the open things of whoever looks after the site, and change nothing.
 service cloud.firestore {
   match /databases/{database}/documents {
     // Claude's login. It may leave pictures in the drop box, and read and change the campaigns, wikis and
     // characters of whoever looks after the site. It can't open anyone else's; every rule that says signedIn() leaves it out.
     function helper() { return request.auth != null && request.auth.token.get('email', '') == 'pictures@wonderstoneworkshop.com'; }
-    function signedIn() { return request.auth != null && !helper(); }
+    function signedIn() { return request.auth != null && !helper() && !exists(/databases/$(database)/documents/blocked/$(request.auth.uid)); }
     function mine(d) { return d.owner == request.auth.uid; }
     function campaign(id) { return getAfter(/databases/$(database)/documents/campaigns/$(id)).data; }
     function hasCampaign(id) { return id is string && id != '' && existsAfter(/databases/$(database)/documents/campaigns/$(id)); }
@@ -17,13 +19,25 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/campaigns/$(id))
         && get(/databases/$(database)/documents/campaigns/$(id)).data.owner == request.auth.uid;
     }
+    // Which campaigns someone is in. Only whoever runs a campaign can add its id to somebody's seat.
+    function seat(uid) { return /databases/$(database)/documents/seats/$(uid); }
+    function seated(id) { return exists(seat(request.auth.uid)) && id in get(seat(request.auth.uid)).data.in; }
+    function seatedAfter(uid, id) { return existsAfter(seat(uid)) && id in getAfter(seat(uid)).data.in; }
     function visible() { return signedIn() && (resource.data.secret == false || mine(resource.data)) || keeper(); }
-    // Things in a secret campaign are always secret. In an open one, whoever runs it can hide things too.
+    // the camp comes last: a thing without "shown" stops there
+    function shownToMe() { return signedIn() && resource.data.shown == true && seated(resource.data.camp); }
+    // Things in a members' campaign are always secret. In an open one, whoever runs it can hide things too.
+    function shape(d) { return d.secret is bool && d.camp is string && (!('shown' in d) || d.shown is bool); }
     function fits(d) {
-      return d.secret is bool && d.camp is string
-        && (d.camp == '' || (hasCampaign(d.camp)
-            && (campaign(d.camp).secret == d.secret || d.secret == true)
-            && (d.secret == false || runs(d.camp))));
+      return shape(d) && (d.camp == '' || (hasCampaign(d.camp)
+        && (campaign(d.camp).secret == d.secret || d.secret == true)
+        && (d.secret == false || runs(d.camp))));
+    }
+    // A character joins a campaign only if its player is a member, or whoever runs the campaign brings it in.
+    // What a member brings to a members' campaign always shows to the others there.
+    function plays(d, stays) {
+      return shape(d) && (d.camp == '' || fits(d) && (runs(d.camp) || stays || seated(d.camp))
+        || hasCampaign(d.camp) && campaign(d.camp).secret == true && d.secret == true && d.shown == true && (stays || seated(d.camp)));
     }
 
     // Whoever set the front page picture looks after the site.
@@ -36,13 +50,13 @@ service cloud.firestore {
     function undoCopy(id) { return getAfter(/databases/$(database)/documents/undo/$(id)).data; }
     function copied(t, id, copy) { return undoCopy(copy).t == t && undoCopy(copy).id == id && undoCopy(copy).was == resource.data; }
     function helperEdits(t, id, d) {
-      return forKeeper(resource.data) && d.diff(resource.data).affectedKeys().hasOnly(['json', 'secret', 'edit'])
-        && d.json is string && d.edit is string && !d.edit.matches('gone-.*') && copied(t, id, d.edit);
+      return forKeeper(resource.data) && d.diff(resource.data).affectedKeys().hasOnly(['json', 'secret', 'shown', 'edit'])
+        && shape(d) && d.json is string && d.edit is string && !d.edit.matches('gone-.*') && copied(t, id, d.edit);
     }
 
     // a new thing for the keeper: in no campaign, or in one of the keeper's, and secret if that campaign is
     function helperAdds(d) {
-      return forKeeper(d) && d.keys().hasOnly(['owner', 'secret', 'camp', 'json', 'edit']) && d.json is string && d.secret is bool
+      return forKeeper(d) && d.keys().hasOnly(['owner', 'secret', 'shown', 'camp', 'json', 'edit']) && d.json is string && shape(d)
         && (d.camp == '' || (hasCampaign(d.camp) && campaign(d.camp).owner == keeperId() && (campaign(d.camp).secret == false || d.secret == true)));
     }
 
@@ -79,8 +93,68 @@ service cloud.firestore {
         && !existsAfter(/databases/$(database)/documents/$(request.resource.data.t)/$(request.resource.data.id));
       allow delete: if keeper();
     }
+    // Who has an account, and when they were last here. Each person writes their own line; only whoever looks after the site reads the rest.
+    match /people/{uid} {
+      function line(d) {
+        return d.keys().hasOnly(['name', 'email', 'how', 'since', 'on', 'seen']) && d.name is string && d.name.size() <= 200
+          && d.email == request.auth.token.get('email', '') && d.how in ['google', 'password']
+          && d.since is timestamp && d.since <= request.time && d.seen == request.time;
+      }
+      allow read: if signedIn() && request.auth.uid == uid || keeper();
+      allow create: if signedIn() && request.auth.uid == uid && line(request.resource.data) && request.resource.data.on == request.time;
+      allow update: if signedIn() && request.auth.uid == uid && line(request.resource.data) && request.resource.data.since == resource.data.since
+        && (request.resource.data.on == request.time || request.resource.data.on == resource.data.on);
+      allow delete: if keeper();
+    }
+    // Someone listed here can't read or change anything while signed in.
+    match /blocked/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow read: if keeper();
+      allow create, update: if keeper() && uid != request.auth.uid && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+      allow delete: if keeper();
+    }
+    // The campaigns someone is in. Each change names one campaign in "by", and touches only that one.
+    match /seats/{uid} {
+      function one(was, d) {
+        return d.keys().hasOnly(['in', 'by']) && d.in is list && d.in.size() <= 200 && d.by is string
+          && d.in.toSet().difference(was.toSet()).hasOnly([d.by]) && was.toSet().difference(d.in.toSet()).hasOnly([d.by]);
+      }
+      function may(d) { return signedIn() && (runs(d.by) || request.auth.uid == uid && !(d.by in d.in)); }
+      allow read: if signedIn() && request.auth.uid == uid || keeper();
+      allow create: if one([], request.resource.data) && may(request.resource.data);
+      allow update: if one(resource.data.in, request.resource.data) && may(request.resource.data);
+    }
+    // Asking to join. Named <campaign>_<person>; state is asked, in, or no. The person and whoever runs the campaign see it.
+    match /joins/{id} {
+      function note(d) {
+        return d.keys().hasOnly(['camp', 'gm', 'uid', 'name', 'state', 'at']) && d.camp is string && d.uid is string && id == d.camp + '_' + d.uid
+          && d.name is string && d.name.size() <= 200 && d.at == request.time && hasCampaign(d.camp) && d.gm == campaign(d.camp).owner && d.gm != d.uid;
+      }
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || resource.data.gm == request.auth.uid);
+      allow create: if signedIn() && note(request.resource.data) && (
+        request.resource.data.uid == request.auth.uid && request.resource.data.state == 'asked'
+        || request.resource.data.gm == request.auth.uid && request.resource.data.state == 'in' && seatedAfter(request.resource.data.uid, request.resource.data.camp));
+      allow update: if signedIn() && resource.data.gm == request.auth.uid && runs(resource.data.camp)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state'])
+        && (request.resource.data.state == 'in' && seatedAfter(resource.data.uid, resource.data.camp)
+          || request.resource.data.state == 'no' && !seatedAfter(resource.data.uid, resource.data.camp));
+      // someone turned down can't clear that and ask again
+      allow delete: if signedIn() && !seatedAfter(resource.data.uid, resource.data.camp)
+        && (resource.data.gm == request.auth.uid || resource.data.uid == request.auth.uid && resource.data.state != 'no');
+    }
+    // What someone who isn't in a members' campaign may know of it: its name and who runs it, and nothing at all unless whoever runs it
+    // puts it here. The listed ones show to everyone signed in; the rest only to someone who has the campaign's link.
+    match /doors/{id} {
+      allow get: if signedIn();
+      allow list: if signedIn() && resource.data.listed == true;
+      allow create, update: if signedIn() && mine(request.resource.data) && runs(id) && request.resource.data.keys().hasOnly(['owner', 'name', 'gm', 'listed'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 200 && request.resource.data.gm is string && request.resource.data.gm.size() <= 200
+        && request.resource.data.listed is bool;
+      allow delete: if signedIn() && mine(resource.data);
+    }
     match /campaigns/{id} {
       allow read: if visible() || forKeeper(resource.data) || onShow(resource.data);
+      allow get: if signedIn() && seated(id);
       allow create: if helperAdds(request.resource.data) && request.resource.data.camp == '';
       allow update: if helperEdits('campaigns', id, request.resource.data) && request.resource.data.secret == resource.data.secret;
       allow create: if signedIn() && mine(request.resource.data) && request.resource.data.secret is bool;
@@ -88,17 +162,17 @@ service cloud.firestore {
       allow delete: if signedIn() && mine(resource.data);
     }
     match /characters/{id} {
-      allow read: if visible() || forKeeper(resource.data) || onShow(resource.data);
+      allow read: if visible() || forKeeper(resource.data) || onShow(resource.data) || shownToMe();
       allow create: if helperAdds(request.resource.data);
       allow update: if helperEdits('characters', id, request.resource.data) && request.resource.data.secret == resource.data.secret;
       allow delete: if forKeeper(resource.data) && copied('characters', id, 'gone-' + id);
-      allow create: if signedIn() && mine(request.resource.data) && fits(request.resource.data);
+      allow create: if signedIn() && mine(request.resource.data) && plays(request.resource.data, false);
       allow update: if signedIn() && (mine(resource.data) || ranBefore(resource.data.camp))
-        && request.resource.data.owner == resource.data.owner && fits(request.resource.data);
+        && request.resource.data.owner == resource.data.owner && plays(request.resource.data, request.resource.data.camp == resource.data.camp);
       allow delete: if signedIn() && mine(resource.data);
     }
     match /wiki/{id} {
-      allow read: if visible() || forKeeper(resource.data) || onShow(resource.data);
+      allow read: if visible() || forKeeper(resource.data) || onShow(resource.data) || shownToMe();
       allow create: if helperAdds(request.resource.data) && request.resource.data.camp != '';
       allow update: if helperEdits('wiki', id, request.resource.data)
         && (request.resource.data.secret == resource.data.secret || request.resource.data.secret == true || campaign(resource.data.camp).secret == false);

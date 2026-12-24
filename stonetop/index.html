@@ -110,7 +110,7 @@ details>summary{cursor:pointer;min-height:42px;display:flex;align-items:center;f
 .pop .die{animation:tum .35s ease-out}@keyframes tum{from{transform:rotate(-160deg) scale(.5)}}
 #log{max-height:34vh;overflow:auto;border-top:1px solid #fff6;margin:0;padding:8px 0 0;list-style:none;font-size:17px}
 #toast{position:fixed;left:50%;translate:-50% 0;top:66px;background:var(--ink);color:#fff;padding:10px 16px;z-index:9;font-weight:600;max-width:92vw;box-shadow:0 0 0 2px #fff}#toast:empty{display:none}
-footer{color:var(--ondesk);font-size:16px;padding:12px 16px 28px;}footer a{color:inherit}
+footer{color:var(--ondesk);font-size:16px;padding:12px 16px 28px;}footer a,.sheet a,.note a{color:inherit}
 @media(max-width:820px){.cols,.cols.wide{grid-template-columns:minmax(0,1fr)}.hero .in{grid-template-columns:minmax(0,1fr)}.vit{grid-template-columns:repeat(6,minmax(0,1fr))}.vit>*{grid-column:span 2}.vit>:nth-child(2){grid-column:span 4}.stats{gap:12px 10px}.pair{gap:0 5px}}
 @media(max-width:600px){.arc.major{grid-column:auto}}
 @media(max-width:560px){.opts{padding-left:18px}.under{margin-left:30px}.head .em{width:64px;height:64px}.sb .l1{font-size:0}.sb .l1::first-letter{font-size:0}.sb b{font-size:30px}.stats .sb{border-width:8px;border-image-width:8px;min-height:82px}.stats .l2{bottom:-10px!important;font-size:14px!important;padding:0 2px!important}.deb{font-size:16px;gap:4px}#tray button{padding-inline:9px}#res{grid-template-columns:minmax(0,1fr)}.sum{gap:3px 6px}body.dice{padding-bottom:210px}.tl li{grid-template-columns:minmax(0,1fr);gap:0}.vit .step button{min-width:38px}}
@@ -168,15 +168,23 @@ footer{color:var(--ondesk);font-size:16px;padding:12px 16px 28px;}footer a{color
 @media(max-width:480px){.brand,.brand:hover{font-size:27px;gap:6px}.brand svg{width:26px;height:26px}}
 @media(max-width:340px){.brand span{display:none}}
 
-/* the view switch, for whoever looks after the site. On phones it gets a row of its own under the menu */
+/* God view, for whoever looks after the site. On narrow screens it shows only while it is on, in a row of its own under the menu */
 .viewer{position:relative;flex:none;margin-left:auto}.viewer+.me{margin-left:8px}.viewbtn{display:flex;align-items:center;gap:8px;white-space:nowrap;padding-inline:11px}.viewbtn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.2;flex:none}
-.drop>button b{display:block}.drop>button small,.views small{display:block;font-size:16px;font-weight:400;line-height:1.25}#viewmenu{width:320px}#viewmenu>button{padding:9px 14px 11px}#viewmenu>button+button{border-top:1.5px solid var(--ink)}
-.views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:10px}.views button{display:flex;flex-direction:column;gap:6px;text-align:left;padding:12px 14px 13px;font-weight:400}.views b{font:700 27px/1.05 Grenze,"EB Garamond",Georgia,serif}.views small{font-weight:600}.views i{margin-top:auto;padding-top:6px;text-decoration:underline;text-underline-offset:3px}.views [aria-pressed=true] i{text-decoration:none;font-weight:700}
 .veil{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-top:12px}.veil p{margin:0;flex:1 1 300px}
-@media(max-width:1040px){body:has(.eyed){--bar:104px}.topbar.eyed{height:104px}.eyed .wrap{flex-wrap:wrap;align-content:flex-start;padding-top:6px;row-gap:4px}.eyed .viewer{order:9;flex:1 0 100%;margin:0}.eyed .viewbtn{width:100%;justify-content:center}.eyed #viewmenu{left:0;right:0;width:auto;max-width:none}.eyed .me{margin-left:auto}.eyed .topnav.open{top:54px}html:has(.eyed){scroll-padding-top:116px}}
+@media(max-width:1040px){.viewer.off{display:none}body:has(.eyed.on){--bar:104px}.eyed.on{height:104px}.eyed.on .wrap{flex-wrap:wrap;align-content:flex-start;padding-top:6px;row-gap:4px}.eyed.on .viewer{order:9;flex:1 0 100%;margin:0}.eyed.on .viewbtn{width:100%;justify-content:center}.eyed .me{margin-left:auto}.eyed.on .topnav.open{top:54px}html:has(.eyed.on){scroll-padding-top:116px}}
 @media(max-width:820px){.eyed .me{margin-left:6px}}
-@media(max-height:480px){body:has(.eyed) .wbar{top:0}}
-@media(min-width:821px) and (max-width:1040px){.eyed .brand{margin-right:2px}.eyed .topnav{gap:0}.eyed .topnav button,.eyed .towiki{padding-inline:9px}}
+@media(max-height:480px){body:has(.eyed.on) .wbar{top:0}}
+/* a campaign seen as its players see it */
+.pvbar{background:var(--ink);color:#fff}.pvbar .wrap{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;padding-block:8px}.pvbar p{margin:0;flex:1 1 260px}
+/* who can see a campaign, who is in it, and who is asking */
+.see{border:0;padding:0;margin:14px 0 0;min-width:0}.see legend{font-weight:700;padding:0}
+.shutcard:hover{background:#fff}.shutcard button{margin-top:6px}
+.ask1{border-top:1.5px solid var(--ink);padding:8px 0}.ask1 p{margin:0;flex:1 1 200px}.up .ask1:first-of-type{margin-top:8px}
+.told{max-width:420px;margin-top:14px}
+/* the list of accounts */
+.person{border-top:1.5px solid var(--ink);padding:12px 0 14px}.person:first-of-type{border-top:0}.person h3{font-size:28px}.person p{margin:2px 0;overflow-wrap:anywhere}.person .row:last-child{margin-top:8px}.person.out h3{text-decoration:line-through;text-decoration-thickness:2px}
+.tagged{border:2px solid var(--ink);padding:0 9px;line-height:1.5}.tagged.on{background:var(--ink);color:#fff}
+.lately{list-style:none;padding:0;margin:0}.lately li{border-top:1px solid var(--soft);padding:7px 0}.lately li:first-child{border-top:0}.lately .note{display:block}
 </style></head><body>
 <main id="app"></main>
 <div id="tray"><div class="wrap"><div id="res" hidden></div><div class="row" id="free"></div><ul id="log" hidden></ul></div></div>
@@ -186,6 +194,6 @@ footer{color:var(--ondesk);font-size:16px;padding:12px 16px 28px;}footer a{color
 <script src="bookwiki.js?v=1223b"></script>
 <script src="art.js?v=1223b"></script>
 <script src="config.js?v=1223b"></script>
-<script src="cloud.js?v=1224b"></script>
-<script src="app.js?v=1224p"></script>
+<script src="cloud.js?v=1224c"></script>
+<script src="app.js?v=1224q"></script>
 </body></html>
