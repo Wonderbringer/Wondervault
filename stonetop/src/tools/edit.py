@@ -4,6 +4,7 @@
   edit.py list [WORDS]                       campaigns and wiki entries, or only those that contain WORDS
   edit.py show "Mabel"                       everything written on one entry
   edit.py set "Mabel" role="The miller" note="First line"      n is the name; an empty value clears a field
+  edit.py set "Mabel" age="16 to 18"          people only; numbers or words, as in age="elder"
   edit.py swap "Old words" "New words"       in every entry and campaign, whole words only, capitals matter
   edit.py picture "Mabel" mabel.png          or: nopicture "Mabel"
   edit.py add person "Mabel" role="The miller" [--hide]
@@ -25,9 +26,9 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from drop import STORE,ROOT,call,sign_in,shrink
 API=f'{STORE}/v1/{ROOT}'
 KINDS=['person','foe','place','thread','session','lore']
-WORDS=dict(wiki=['n','say','role','tags','note','q','group','src'],campaigns=['name','gm','where','next'],characters=['name','pronouns','player','notes'])
+WORDS=dict(wiki=['n','say','age','role','tags','note','q','group','src'],campaigns=['name','gm','where','next'],characters=['name','pronouns','player','notes'])
 EXTRA=dict(wiki=['from','base','mode','main'],campaigns=[],characters=[])
-SAY=dict(n='name',say='how to say it',role='who they are',q='something they said',note='notes',gm='run by',img='picture',full='full picture',hid='hidden from players')
+SAY=dict(n='name',say='how to say it',age='age',role='who they are',q='something they said',note='notes',gm='run by',img='picture',full='full picture',hid='hidden from players')
 
 def pack(v):
     if isinstance(v,bool):return dict(booleanValue=v)
@@ -171,6 +172,7 @@ def main():
         L=[c for c in S.camps.values() if not c['o'].get('dm')];c=S.camp(o.camp) if o.camp else L[0] if len(L)==1 else sys.exit('Say which campaign with --camp.')
         if any(x['raw']['camp']==c['id'] and x['o']['kind']==o.what and plain(title(x))==plain(o.name) for x in S.wiki.values()):sys.exit('There is one by that name already.')
         i=secrets.token_hex(6);w=dict(id=i,kind=o.what,**{'n':o.name,'say':'','role':'','group':'Townsfolk' if o.what=='person' else '','note':'','q':'','tags':'',**pairs('wiki',o.pairs)})
+        if w.get('age') and o.what!='person':sys.exit('Only people have an age.')
         if o.what=='session':w['o']=1+sum(x['raw']['camp']==c['id'] and x['o']['kind']=='session' for x in S.wiki.values())
         if o.hide:w['hid']=1
         print('New',o.what,'in',title(c)+(', hidden from players' if o.hide else ''));diff({},{k:v for k,v in w.items() if v and k in WORDS['wiki']+EXTRA['wiki']})
@@ -193,6 +195,7 @@ def main():
         return finish()
     if o.do=='set':
         if t=='wiki' and dict(x.split('=',1) for x in o.pairs if '=' in x).get('mode')=='hide' and not S.camps[x['raw']['camp']]['raw']['secret']:sys.exit('Visitors could still read what is written there. The keeper can leave a page of the book out on the site, under "Change for this campaign".')
+        if t=='wiki' and a['kind']!='person' and any(p.startswith('age=') for p in o.pairs):sys.exit('Only people have an age.')
         b=sheet(a,o.pairs) if t=='characters' else {**b,**pairs(t,o.pairs)};why+='changed '+', '.join(SAY.get(k,k) for k in b if b[k]!=a.get(k))
     if o.do=='picture':b['img'],b['full']=shrink(o.file);why+='new picture'
     if o.do=='nopicture':b['img']='';b.pop('full',None);why+='took the picture away'
